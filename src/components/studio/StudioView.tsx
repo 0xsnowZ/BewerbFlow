@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Din5008PreviewSheet } from "@/components/studio/Din5008PreviewSheet";
+import { useLanguage } from "@/components/ui/LanguageProvider";
 import {
   AUDIT_FIXES,
   buildTailoredLetter,
@@ -24,14 +25,12 @@ import {
 } from "@/lib/sample-portfolio";
 import { ApplicationDraft, CandidateProfile, TargetLead, VaultDocument } from "@/lib/schemas";
 
-const TABS: { id: PacketTabId; label: string }[] = [
-  { id: "deckblatt", label: "1. Deckblatt" },
-  { id: "anschreibe", label: "2. Motivationsschreiben" },
-  { id: "lebenslauf", label: "3. Lebenslauf" },
-  { id: "arbeitsproben", label: "4. Arbeitsproben" },
-];
+const TAB_ORDER: PacketTabId[] = ["deckblatt", "anschreibe", "lebenslauf", "arbeitsproben"];
 
 export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketTabId }) {
+  const { t, dir } = useLanguage();
+  const st = t.studio;
+  const isRtl = dir === "rtl";
   const [activeTab, setActiveTab] = useState<PacketTabId>(initialTab);
   const [profile, setProfile] = useState<CandidateProfile | undefined>(undefined);
   const [documents, setDocuments] = useState<VaultDocument[]>([]);
@@ -192,9 +191,9 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
         {/* Top studio bar */}
         <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#dad6c9] pb-5">
           <div>
-            <div className="eyebrow mb-1.5">DIN 5008 Workspace · Phase 2 Live Pipeline</div>
+            <div className="eyebrow mb-1.5">{st.eyebrow}</div>
             <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-[#0d0d10] md:text-[32px]">
-              {activeName} · Bewerbungsmappe
+              {activeName} · {st.titleSuffix}
             </h1>
           </div>
 
@@ -210,7 +209,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
               className="inline-flex items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10] no-underline hover:border-[#0d0d10]"
             >
               <FolderUp className="h-3.5 w-3.5 text-[#5c7838]" />
-              <span>Vault ({documents.length})</span>
+              <span>{st.vaultBtn} ({documents.length})</span>
             </Link>
 
             <button
@@ -222,7 +221,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                   : "border-[#dad6c9] bg-white text-[#2a2a2d] hover:border-[#0d0d10]"
               }`}
             >
-              {showRawMistakes ? "Showing Raw Flaws" : "Compare Audit"}
+              {showRawMistakes ? st.showingFlaws : st.compareAudit}
             </button>
 
             <button
@@ -230,7 +229,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
               onClick={() => typeof window !== "undefined" && window.print()}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10] hover:border-[#0d0d10]"
             >
-              <Printer className="h-3.5 w-3.5" /> Print
+              <Printer className="h-3.5 w-3.5" /> {st.printBtn}
             </button>
 
             <button
@@ -240,7 +239,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
               className="obsidian-pill inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-[13px] font-semibold disabled:opacity-60"
             >
               <Download className="h-4 w-4 text-[#bfd58f]" />
-              <span>{compiling ? "Kompiliert..." : "Download PDF Bundle"}</span>
+              <span>{compiling ? st.compilingBtn : st.downloadPdfBtn}</span>
             </button>
           </div>
         </div>
@@ -251,12 +250,12 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
             {/* AutoAzubi Importer */}
             <div className="tactile-card p-5">
               <div className="mb-2.5 flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
-                  Target Leads ({leads.length})
+                <span className={`text-[11px] font-bold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.16em]"}`}>
+                  {st.leadsTitle} ({leads.length})
                 </span>
-                <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#bfd58f]/70 px-2.5 py-1 text-[10.5px] font-bold text-[#0d0d10] hover:bg-[#bfd58f]">
+                <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#bfd58f]/70 px-2.5 py-1 text-[10.5px] font-bold text-[#0d0d10] hover:bg-[#bfd58f]" dir="ltr">
                   <FileSpreadsheet className="h-3 w-3" />
-                  <span>{importing ? "Lädt..." : "+ .xlsx"}</span>
+                  <span>{importing ? st.importingLabel : st.importLabel}</span>
                   <input
                     type="file"
                     accept=".xlsx,.xls,.csv,.json"
@@ -266,7 +265,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                 </label>
               </div>
 
-              <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
+              <div className="max-h-60 space-y-2 overflow-y-auto pe-1">
                 {leads.map((lead) => {
                   const active = lead.id === selectedLead.id;
                   return (
@@ -274,14 +273,14 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                       key={lead.id}
                       type="button"
                       onClick={() => setSelectedLeadId(lead.id)}
-                      className={`w-full cursor-pointer rounded-2xl border p-3 text-left transition ${
+                      className={`w-full cursor-pointer rounded-2xl border p-3 text-start transition ${
                         active
                           ? "border-[#0d0d10] bg-[#0d0d10] text-white"
                           : "border-[#dad6c9] bg-[#f7f5f0] text-[#0d0d10] hover:border-[#8a8780]"
                       }`}
                     >
-                      <div className="truncate text-[13px] font-bold">{lead.company}</div>
-                      <div className={`mt-0.5 truncate text-[11px] ${active ? "text-white/75" : "text-[#5c5a54]"}`}>
+                      <div className="truncate text-[13px] font-bold" dir="ltr">{lead.company}</div>
+                      <div className={`mt-0.5 truncate text-[11px] ${active ? "text-white/75" : "text-[#5c5a54]"}`} dir="ltr">
                         {[lead.plz, lead.city].filter(Boolean).join(" ")} · {lead.sourcePortal}
                       </div>
                     </button>
@@ -292,46 +291,49 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
 
             {/* Packet Pages + Include toggles */}
             <div className="tactile-card p-5">
-              <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
-                Paket-Seiten &amp; Vorschau
+              <div className={`mb-3 text-[11px] font-bold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.16em]"}`}>
+                {st.pagesTitle}
               </div>
               <div className="space-y-2">
-                {TABS.map((tab) => (
-                  <div key={tab.id} className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      aria-label={`Include ${tab.label}`}
-                      checked={sections[tab.id]}
-                      onChange={(e) =>
-                        setSections((s) => ({ ...s, [tab.id]: e.target.checked }))
-                      }
-                      className="cursor-pointer accent-[#0d0d10]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-left text-[13px] font-semibold transition ${
-                        activeTab === tab.id
-                          ? "bg-[#bfd58f] text-[#0d0d10]"
-                          : "bg-transparent text-[#2a2a2d] hover:bg-[#efede8]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  </div>
-                ))}
+                {TAB_ORDER.map((tabId) => {
+                  const tabLabel = st.tabs[tabId];
+                  return (
+                    <div key={tabId} className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        aria-label={tabLabel}
+                        checked={sections[tabId]}
+                        onChange={(e) =>
+                          setSections((s) => ({ ...s, [tabId]: e.target.checked }))
+                        }
+                        className="cursor-pointer accent-[#0d0d10]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab(tabId)}
+                        className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-start text-[13px] font-semibold transition ${
+                          activeTab === tabId
+                            ? "bg-[#bfd58f] text-[#0d0d10]"
+                            : "bg-transparent text-[#2a2a2d] hover:bg-[#efede8]"
+                        }`}
+                      >
+                        {tabLabel}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
             {/* AI / Grounded Writer Control */}
             <div className="tactile-card p-5">
-              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#5c7838]">
+              <div className={`mb-2 flex items-center gap-1.5 text-[11px] font-bold text-[#5c7838] ${isRtl ? "" : "uppercase tracking-[0.16em]"}`}>
                 <Wand2 className="h-3.5 w-3.5" />
-                <span>Grounded Writer</span>
+                <span>{st.writerTitle}</span>
               </div>
               <textarea
                 rows={2}
-                placeholder="Fokus-Hinweis (z.B. Wärmepumpen, Teamarbeit, sofortige Lernbereitschaft)"
+                placeholder={st.focusPlaceholder}
                 value={customFocus}
                 onChange={(e) => setCustomFocus(e.target.value)}
                 className="w-full rounded-xl border border-[#dad6c9] bg-[#f7f5f0] p-2.5 text-[12px] text-[#0d0d10] outline-none focus:border-[#0d0d10]"
@@ -343,7 +345,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                 className="obsidian-pill mt-3 flex w-full cursor-pointer items-center justify-center gap-2 py-2.5 text-[12.5px] font-semibold disabled:opacity-60"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#bfd58f]" />
-                <span>{generating ? "Formuliert..." : "Anschreiben neu generieren"}</span>
+                <span>{generating ? st.generatingBtn : st.generateBtn}</span>
               </button>
             </div>
           </aside>
@@ -363,20 +365,20 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
           {/* RIGHT QUALITY & MERGE STATUS */}
           <aside className="no-print space-y-5">
             <div className="tactile-card p-5">
-              <div className="mb-3 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.15em] text-[#5c7838]">
+              <div className={`mb-3 flex items-center gap-2 text-[12px] font-bold text-[#5c7838] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
                 <Sparkles className="h-4 w-4" />
-                <span>Bundle Status</span>
+                <span>{st.bundleStatusTitle}</span>
               </div>
               <ul className="space-y-2.5 text-[12.5px] text-[#2a2a2d]">
                 {[
-                  "DIN 5008 Anschreiben (1 Seite)",
-                  `Anrede: ${activeDraft.salutation}`,
-                  `Anlagen-PDFs im Tresor: ${activeCertCount} aktiv`,
+                  st.statusChecks.din,
+                  `${st.statusChecks.salutation}: ${activeDraft.salutation}`,
+                  `${st.statusChecks.certs}: ${activeCertCount}`,
                   bundleReport
-                    ? `Letzter Build: ${bundleReport.pages} Seiten · ${bundleReport.sizeKb} KB (${
-                        bundleReport.underLimit ? "< 4,5 MB OK" : "Groß"
+                    ? `${bundleReport.pages} PDF · ${bundleReport.sizeKb} KB (${
+                        bundleReport.underLimit ? "< 4.5 MB OK" : "XL"
                       })`
-                    : "Kompression aktiv (< 4,5 MB Zielbudget)",
+                    : st.statusChecks.budgetHint,
                 ].map((check) => (
                   <li key={check} className="flex items-start gap-2">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5c7838]" />
@@ -388,10 +390,10 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
 
             {activeDraft.verifiedFactsUsed.length > 0 && (
               <div className="tactile-card p-5">
-                <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#8a8780]">
-                  Verwendete Fakten ({activeDraft.provider})
+                <div className={`mb-2.5 text-[11px] font-bold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
+                  {st.factsUsedTitle} ({activeDraft.provider})
                 </div>
-                <ul className="space-y-1.5 text-[11.5px] text-[#2a2a2d]">
+                <ul className="space-y-1.5 text-[11.5px] text-[#2a2a2d]" dir="ltr">
                   {activeDraft.verifiedFactsUsed.map((fact) => (
                     <li key={fact} className="rounded-lg bg-[#f7f5f0] px-2.5 py-1.5">
                       {fact}
@@ -402,17 +404,17 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
             )}
 
             <div className="tactile-card p-5">
-              <div className="mb-3 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.15em] text-[#8a8780]">
+              <div className={`mb-3 flex items-center gap-2 text-[12px] font-bold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
                 {showRawMistakes ? (
                   <ShieldAlert className="h-4 w-4 text-amber-600" />
                 ) : (
                   <FileCheck2 className="h-4 w-4 text-[#5c7838]" />
                 )}
-                <span>Audit Highlights</span>
+                <span>{st.auditHighlightsTitle}</span>
               </div>
               <div className="space-y-2.5">
                 {AUDIT_FIXES.slice(0, 4).map((item) => (
-                  <div key={item.id} className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] p-3 text-[11.5px]">
+                  <div key={item.id} className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] p-3 text-[11.5px]" dir="ltr">
                     <div className="font-bold text-[#0d0d10]">{item.page}</div>
                     <div className="mt-1 text-[#5c5a54]">
                       {showRawMistakes ? item.before : item.after}

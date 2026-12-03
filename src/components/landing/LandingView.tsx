@@ -19,96 +19,34 @@ import {
 import { MotionChoreographer } from "@/components/ui/MotionChoreographer";
 import { Navbar } from "@/components/landing/Navbar";
 import { Din5008PreviewSheet } from "@/components/studio/Din5008PreviewSheet";
+import { useLanguage } from "@/components/ui/LanguageProvider";
 import {
   AUDIT_FIXES,
   PacketTabId,
   SAMPLE_LEADS,
 } from "@/lib/sample-portfolio";
 
-const HERO_COPY = {
-  en: {
-    w1: "Turn",
-    w2: "Every Lead",
-    w3: "Into",
-    pillLine1: "DIN 5008",
-    pillLine2: "Ready PDF",
-    w4: "Hired",
-    w5: "Results",
-    leftTitle: "German precision engine",
-    leftDesc:
-      "Turn raw certificates and AutoAzubi Excel exports into typo-free DIN 5008 Motivationsschreiben, CVs, and merged PDFs.",
-    leftLink: "Inspect 10-page PDF audit →",
-    miniLabel: "Arbeitsproben & PPE Visual Proof",
-    tryBtn: "Open Sample Studio",
-    expertsTxt: "Tailored for\nDACH Ausbildung",
-    statDesc: "Personalized DIN 5008 packets built per hour.",
-    featEyebrow: "Why BewerbFlow · The Studio",
-    featTitle1: "Less blank pages.",
-    featTitle2: "More interviews.",
-    featSub:
-      "Purpose-built around German HR expectations — from formal Ansprechpartner greetings to compressed < 5 MB certificate bundles.",
-    bridgeEyebrow: "Decoupled Architecture · Clean Bridge",
-    bridgeTitle: "Works standalone or seamlessly with AutoAzubi.",
-    ctaLine1: "Send applications",
-    ctaEm: "that get answered",
-    ctaDesc:
-      "Start with 3 complete tailored application packets free. No credit card required. EU Frankfurt GDPR hosting.",
-    ctaBtn: "Launch Sample Studio",
-  },
-  de: {
-    w1: "Aus",
-    w2: "Jedem Lead",
-    w3: "wird",
-    pillLine1: "DIN 5008",
-    pillLine2: "PDF-Mappe",
-    w4: "Echte",
-    w5: "Zusagen",
-    leftTitle: "Präzision nach deutscher Norm",
-    leftDesc:
-      "Verwandle Zeugnisse und AutoAzubi-Excel-Exporte in fehlerfreie DIN-5008-Anschreiben, Lebensläufe und komprimierte PDFs.",
-    leftLink: "10-Seiten-PDF-Audit ansehen →",
-    miniLabel: "Arbeitsproben & Praxis-Nachweise",
-    tryBtn: "Muster-Studio öffnen",
-    expertsTxt: "Speziell für\nDACH-Ausbildung",
-    statDesc: "Personalisierte DIN-5008-Bewerbungen pro Stunde.",
-    featEyebrow: "Warum BewerbFlow · Das Studio",
-    featTitle1: "Weniger leere Seiten.",
-    featTitle2: "Mehr Einladungen.",
-    featSub:
-      "Entwickelt für deutsche Personalabteilungen — von korrekter Ansprechpartner-Anrede bis zur komprimierten < 5-MB-Anlage.",
-    bridgeEyebrow: "Saubere Trennung · Nahtlose Brücke",
-    bridgeTitle: "Eigenständig nutzbar oder direkt mit AutoAzubi.",
-    ctaLine1: "Bewerbungen senden,",
-    ctaEm: "die überzeugen",
-    ctaDesc:
-      "Starte kostenlos mit 3 vollständigen Bewerbungspaketen. Keine Kreditkarte nötig. DSGVO-konform in der EU.",
-    ctaBtn: "Muster-Studio starten",
-  },
-} as const;
-
-const PREVIEW_TABS: { id: PacketTabId; label: string }[] = [
-  { id: "deckblatt", label: "Deckblatt" },
-  { id: "anschreibe", label: "Motivationsschreiben" },
-  { id: "lebenslauf", label: "Lebenslauf" },
-  { id: "arbeitsproben", label: "Arbeitsproben" },
-];
-
 export function LandingView() {
-  const [lang, setLang] = useState<"en" | "de">("en");
+  const { lang, dir, t: dict } = useLanguage();
+  const t = dict.landing;
+  const nav = dict.nav;
+  const isRtl = dir === "rtl";
   const [activeTab, setActiveTab] = useState<PacketTabId>("anschreibe");
   const [leadIdx, setLeadIdx] = useState(0);
   const [showAuditModal, setShowAuditModal] = useState(false);
 
-  const t = HERO_COPY[lang];
+  const previewTabs: { id: PacketTabId; label: string }[] = [
+    { id: "deckblatt", label: lang === "ar" ? "الغلاف" : "Deckblatt" },
+    { id: "anschreibe", label: lang === "ar" ? "رسالة الدافع" : "Motivationsschreiben" },
+    { id: "lebenslauf", label: lang === "ar" ? "السيرة الذاتية" : "Lebenslauf" },
+    { id: "arbeitsproben", label: lang === "ar" ? "نماذج العمل" : "Arbeitsproben" },
+  ];
+
   const currentLead = SAMPLE_LEADS[leadIdx];
 
   return (
     <MotionChoreographer>
-      <Navbar
-        activePath="/"
-        lang={lang}
-        onToggleLang={() => setLang((prev) => (prev === "en" ? "de" : "en"))}
-      />
+      <Navbar activePath="/" />
 
       <main className="relative z-10">
         {/* ============ HERO ============ */}
@@ -132,7 +70,7 @@ export function LandingView() {
               >
                 <span className="relative z-10 flex items-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-[11px] font-bold tracking-normal text-[#0d0d10] shadow-md md:px-4 md:py-2 md:text-[13px]">
                   <FileText className="h-3.5 w-3.5 text-[#5c7838] md:h-4 md:w-4" />
-                  <span>CV + Anschreiben</span>
+                  <span>{t.inlinePill}</span>
                 </span>
               </span>
 
@@ -141,7 +79,7 @@ export function LandingView() {
               </span>
 
               <span className="idea-pill" id="ideaPill">
-                <span className="txt text-left text-[clamp(11px,1.15vw,17px)] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0d0d10]">
+                <span className="txt text-start text-[clamp(11px,1.15vw,17px)] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0d0d10]">
                   {t.pillLine1}
                   <br />
                   {t.pillLine2}
@@ -177,7 +115,9 @@ export function LandingView() {
               <button
                 type="button"
                 onClick={() => setShowAuditModal(true)}
-                className="mt-4 cursor-pointer border-none bg-transparent p-0 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0d0d10] underline underline-offset-4 transition-opacity hover:opacity-70"
+                className={`mt-4 cursor-pointer border-none bg-transparent p-0 text-[12px] font-semibold text-[#0d0d10] underline underline-offset-4 transition-opacity hover:opacity-70 ${
+                  isRtl ? "" : "uppercase tracking-[0.08em]"
+                }`}
               >
                 {t.leftLink}
               </button>
@@ -187,17 +127,15 @@ export function LandingView() {
               <div className="mini-art-coral relative mb-3.5 flex h-[142px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-bold text-[#0d0d10]">
-                    Handwerk · SHK
+                    {t.miniTag}
                   </span>
-                  <span className="rounded-full bg-[#0d0d10] px-2 py-0.5 text-[9.5px] font-semibold text-[#bfd58f]">
+                  <span className="rounded-full bg-[#0d0d10] px-2 py-0.5 text-[9.5px] font-semibold text-[#bfd58f]" dir="ltr">
                     3,4 MB PDF
                   </span>
                 </div>
                 <div className="rounded-xl bg-white/90 p-2.5 shadow-sm backdrop-blur-xs">
-                  <div className="text-[10px] font-bold text-[#0d0d10]">Youssef Boudada · Page 10</div>
-                  <div className="mt-0.5 text-[9.5px] text-[#5c5a54]">
-                    Lüftungskanal, Split-Klima & Dachmontage im PSA-Raster
-                  </div>
+                  <div className="text-[10px] font-bold text-[#0d0d10]">{t.miniTitle}</div>
+                  <div className="mt-0.5 text-[9.5px] text-[#5c5a54]">{t.miniSub}</div>
                 </div>
               </div>
               <div className="text-[14px] font-semibold tracking-[-0.01em] text-[#0d0d10]">
@@ -231,7 +169,7 @@ export function LandingView() {
               {/* Interactive live target company + tab selector */}
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/85 p-2 shadow-sm backdrop-blur-md">
                 <div className="flex flex-wrap gap-1">
-                  {PREVIEW_TABS.map((tab) => (
+                  {previewTabs.map((tab) => (
                     <button
                       key={tab.id}
                       type="button"
@@ -290,7 +228,7 @@ export function LandingView() {
                   <div
                     key={av.initials}
                     className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#efede8] text-[11px] font-bold shadow-sm ${av.bg} ${
-                      idx > 0 ? "-ml-2.5" : ""
+                      idx > 0 ? "-ms-2.5" : ""
                     }`}
                   >
                     {av.initials}
@@ -318,10 +256,10 @@ export function LandingView() {
             <div className="mini-well self-start">
               <div className="figurine-art-violet relative flex h-[138px] w-[114px] flex-col items-center justify-between overflow-hidden rounded-[60px] p-3 text-center">
                 <span className="rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-bold text-[#391b72]">
-                  OCR Vault
+                  {t.ocrVaultChip}
                 </span>
                 <ShieldCheck className="h-8 w-8 text-white drop-shadow-sm" />
-                <span className="rounded-full bg-[#0d0d10]/80 px-2.5 py-0.5 text-[9px] font-semibold text-[#bfd58f]">
+                <span className="rounded-full bg-[#0d0d10]/80 px-2.5 py-0.5 text-[9px] font-semibold text-[#bfd58f]" dir="ltr">
                   telc B2 · 237
                 </span>
               </div>
@@ -349,17 +287,19 @@ export function LandingView() {
                 <FileText className="h-7 w-7" />
               </div>
               <h3 className="text-[22px] font-bold tracking-[-0.025em] text-[#0d0d10]">
-                Motivationsschreiben & DIN 5008
+                {t.feat1Title}
               </h3>
               <p className="flex-1 text-[14px] leading-[1.55] text-[#2a2a2d]">
-                Grounded strictly in your verified certificates and company specialty. Auto-resolves Frau/Herr salutations and fixes German grammar before export.
+                {t.feat1Desc}
               </p>
               <Link
                 href="/studio"
-                className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0d0d10] no-underline hover:gap-3"
+                className={`inline-flex items-center gap-2 text-[12px] font-semibold text-[#0d0d10] no-underline hover:gap-3 ${
+                  isRtl ? "" : "uppercase tracking-[0.08em]"
+                }`}
               >
-                <span>Preview DIN 5008 letter</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>{t.feat1Cta}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
               </Link>
             </article>
 
@@ -368,17 +308,19 @@ export function LandingView() {
                 <Layers className="h-7 w-7" />
               </div>
               <h3 className="text-[22px] font-bold tracking-[-0.025em] text-[#0d0d10]">
-                Lebenslauf, Deckblatt & Arbeitsproben
+                {t.feat2Title}
               </h3>
               <p className="flex-1 text-[14px] leading-[1.55] text-[#2a2a2d]">
-                OCR parses your OFPPT diplomas, telc B2 scores, and internships—catching timeline gaps automatically and framing field photos cleanly.
+                {t.feat2Desc}
               </p>
               <Link
                 href="/studio?tab=arbeitsproben"
-                className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0d0d10] no-underline hover:gap-3"
+                className={`inline-flex items-center gap-2 text-[12px] font-semibold text-[#0d0d10] no-underline hover:gap-3 ${
+                  isRtl ? "" : "uppercase tracking-[0.08em]"
+                }`}
               >
-                <span>See Arbeitsproben grid</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>{t.feat2Cta}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
               </Link>
             </article>
 
@@ -387,17 +329,19 @@ export function LandingView() {
                 <Send className="h-7 w-7" />
               </div>
               <h3 className="text-[22px] font-bold tracking-[-0.025em] text-[#0d0d10]">
-                &lt; 4.5 MB Bundles & Safe Drip
+                {t.feat3Title}
               </h3>
               <p className="flex-1 text-[14px] leading-[1.55] text-[#2a2a2d]">
-                Merges your certificates cleanly under German email limits and schedules staggered 3–8 minute sends directly via your Gmail or Outlook OAuth.
+                {t.feat3Desc}
               </p>
               <Link
                 href="/design-system"
-                className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0d0d10] no-underline hover:gap-3"
+                className={`inline-flex items-center gap-2 text-[12px] font-semibold text-[#0d0d10] no-underline hover:gap-3 ${
+                  isRtl ? "" : "uppercase tracking-[0.08em]"
+                }`}
               >
-                <span>Explore UI system</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>{t.feat3Cta}</span>
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
               </Link>
             </article>
           </div>
@@ -412,9 +356,9 @@ export function LandingView() {
                 {t.bridgeTitle}
               </h2>
               <p className="mt-4 text-[14.5px] leading-[1.6] text-[#2a2a2d]">
-                AutoAzubi stays 100% focused on privacy-first local extraction across Arbeitsagentur, Ausbildung.de, AUBI-plus, Azubi.de, and Google Maps. Drop its 11-column Excel export here to personalize 50 applications at once.
+                {t.bridgeDesc}
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-6 flex flex-wrap gap-2" dir="ltr">
                 {["Company Name", "Job Title", "Email", "Street / PLZ / City", "Contact Person", "Website"].map(
                   (col) => (
                     <span
@@ -432,10 +376,10 @@ export function LandingView() {
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-[13px] font-bold text-[#0d0d10]">
                   <FileSpreadsheet className="h-4 w-4 text-[#5c7838]" />
-                  <span>autoazubi_leads_2026-12-03.xlsx</span>
+                  <span dir="ltr">autoazubi_leads_2026-12-03.xlsx</span>
                 </div>
                 <span className="rounded-full bg-[#bfd58f] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0d0d10]">
-                  11 Columns Mapped
+                  {t.bridgeColsBadge}
                 </span>
               </div>
 
@@ -445,14 +389,14 @@ export function LandingView() {
                     key={lead.id}
                     className="flex items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-xs"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0" dir="ltr">
                       <div className="truncate text-[13px] font-semibold text-[#0d0d10]">{lead.company}</div>
                       <div className="truncate text-[11.5px] text-[#5c5a54]">
                         {lead.salutation} · {lead.plz} {lead.city}
                       </div>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#bfd58f]/50 px-2.5 py-1 text-[10.5px] font-semibold text-[#354b19]">
-                      <FileCheck2 className="h-3 w-3" /> Ready
+                      <FileCheck2 className="h-3 w-3" /> {t.bridgeReady}
                     </span>
                   </div>
                 ))}
@@ -465,9 +409,9 @@ export function LandingView() {
         <section id="pricing" className="mx-auto max-w-[1320px] px-5 py-14 md:px-10 md:py-20">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="eyebrow mb-3">Pricing · Transparent EU Tiers</div>
+              <div className="eyebrow mb-3">{t.pricingEyebrow}</div>
               <h2 className="text-[clamp(28px,3.6vw,46px)] font-bold tracking-[-0.03em] text-[#0d0d10]">
-                Start free. Scale when ready.
+                {t.pricingTitle}
               </h2>
             </div>
           </div>
@@ -475,37 +419,25 @@ export function LandingView() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {[
               {
-                name: "Free Starter",
+                name: t.tier1Name,
                 price: "€0",
-                period: "3 complete packets",
+                period: t.tier1Period,
                 highlight: false,
-                items: [
-                  "Certificate OCR & timeline check",
-                  "3 tailored DIN 5008 PDF bundles",
-                  "Grammar audit & Arbeitsproben layout",
-                ],
+                items: t.tier1Items,
               },
               {
-                name: "Azubi Pro",
+                name: t.tier2Name,
                 price: "€15",
-                period: "/ month · up to 75 packets",
+                period: t.tier2Period,
                 highlight: true,
-                items: [
-                  "AutoAzubi .xlsx batch importer",
-                  "< 4.5 MB PDF compression engine",
-                  "Gmail / M365 staggered drip sender",
-                ],
+                items: t.tier2Items,
               },
               {
-                name: "Coach & Bildungsträger",
+                name: t.tier3Name,
                 price: "€69",
-                period: "/ month · 10 candidate seats",
+                period: t.tier3Period,
                 highlight: false,
-                items: [
-                  "400 tailored packets / month",
-                  "Advisor approval queue & audit log",
-                  "Shared templates & GDPR purge",
-                ],
+                items: t.tier3Items,
               },
             ].map((tier) => (
               <div
@@ -520,12 +452,12 @@ export function LandingView() {
                   <span className="text-[14px] font-semibold">{tier.name}</span>
                   {tier.highlight && (
                     <span className="rounded-full bg-[#bfd58f] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0d0d10]">
-                      Most Popular
+                      {t.tier2Badge}
                     </span>
                   )}
                 </div>
                 <div className="mt-4 flex items-baseline gap-2">
-                  <span className="text-[40px] font-extrabold tracking-[-0.04em]">{tier.price}</span>
+                  <span className="text-[40px] font-extrabold tracking-[-0.04em]" dir="ltr">{tier.price}</span>
                   <span className={`text-[12.5px] ${tier.highlight ? "text-white/65" : "text-[#8a8780]"}`}>
                     {tier.period}
                   </span>
@@ -548,7 +480,7 @@ export function LandingView() {
                       : "bg-[#0d0d10] text-white hover:opacity-90"
                   }`}
                 >
-                  Open Sample Studio
+                  {t.tryBtn}
                 </Link>
               </div>
             ))}
@@ -578,14 +510,14 @@ export function LandingView() {
 
           <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#dad6c9] pt-6 text-[12.5px] text-[#5c5a54]">
             <div>
-              <strong className="text-[#0d0d10]">BewerbFlow</strong> · Separate SaaS Architecture Prototype · EU GDPR
+              <strong className="text-[#0d0d10]">BewerbFlow</strong> · {t.footerLeft}
             </div>
             <div className="flex items-center gap-5">
               <Link href="/studio" className="text-[#2a2a2d] hover:text-[#0d0d10]">
-                DIN 5008 Studio
+                {nav.studio}
               </Link>
               <Link href="/design-system" className="text-[#2a2a2d] hover:text-[#0d0d10]">
-                Design System
+                {nav.designSystem}
               </Link>
             </div>
           </footer>
@@ -604,16 +536,16 @@ export function LandingView() {
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#dad6c9] pb-4">
               <div>
-                <div className="eyebrow mb-1.5">Youssef Boudada · 10-Page PDF Audit</div>
+                <div className="eyebrow mb-1.5">{t.auditEyebrow}</div>
                 <h3 className="text-[22px] font-bold tracking-[-0.02em] text-[#0d0d10]">
-                  6 Automatic Fixes Applied by BewerbFlow
+                  {t.auditTitle}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAuditModal(false)}
                 className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#dad6c9] bg-white text-[#0d0d10]"
-                aria-label="Close audit modal"
+                aria-label={t.close}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -630,12 +562,16 @@ export function LandingView() {
                   </div>
                   <div className="mt-2 grid grid-cols-1 gap-2 text-[12px] md:grid-cols-2">
                     <div className="rounded-xl bg-amber-50 p-2.5 text-amber-950">
-                      <div className="text-[9.5px] font-bold uppercase tracking-wider opacity-70">Before</div>
-                      <div className="mt-0.5">{fix.before}</div>
+                      <div className={`text-[9.5px] font-bold opacity-70 ${isRtl ? "" : "uppercase tracking-wider"}`}>
+                        {t.auditBefore}
+                      </div>
+                      <div className="mt-0.5" dir="ltr">{fix.before}</div>
                     </div>
                     <div className="rounded-xl bg-[#eef4df] p-2.5 text-[#22320e]">
-                      <div className="text-[9.5px] font-bold uppercase tracking-wider opacity-70">After</div>
-                      <div className="mt-0.5 font-medium">{fix.after}</div>
+                      <div className={`text-[9.5px] font-bold opacity-70 ${isRtl ? "" : "uppercase tracking-wider"}`}>
+                        {t.auditAfter}
+                      </div>
+                      <div className="mt-0.5 font-medium" dir="ltr">{fix.after}</div>
                     </div>
                   </div>
                   <div className="mt-2 text-[11.5px] text-[#5c5a54]">{fix.impact}</div>
@@ -649,13 +585,13 @@ export function LandingView() {
                 onClick={() => setShowAuditModal(false)}
                 className="cursor-pointer rounded-full border border-[#dad6c9] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#0d0d10]"
               >
-                Close
+                {t.close}
               </button>
               <Link
                 href="/studio"
                 className="obsidian-pill inline-flex items-center gap-2 px-6 py-2.5 text-[13px] font-semibold no-underline"
               >
-                <span>Open Interactive DIN 5008 Studio</span>
+                <span>{t.openStudioCta}</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>

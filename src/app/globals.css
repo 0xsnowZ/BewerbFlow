@@ -53,6 +53,26 @@ body {
   min-height: 100vh;
 }
 
+/* Arabic RTL typography: avoid breaking connected Arabic script glyphs */
+[dir="rtl"] body {
+  font-family: var(--font-cairo), var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+[dir="rtl"] .headline {
+  letter-spacing: 0 !important;
+  line-height: 1.16;
+}
+
+[dir="rtl"] .eyebrow {
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+[dir="rtl"] .tracking-tight,
+[dir="rtl"] .tracking-wide {
+  letter-spacing: 0 !important;
+}
+
 .grain {
   position: fixed;
   inset: 0;
@@ -347,6 +367,9 @@ body {
 .a4-sheet {
   aspect-ratio: 210 / 297;
   width: 100%;
+  direction: ltr;
+  text-align: left;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   background: #ffffff;
   color: #111114;
   border-radius: 12px;

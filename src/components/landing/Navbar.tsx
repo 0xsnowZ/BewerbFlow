@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { useLanguage } from "@/components/ui/LanguageProvider";
+import { SUPPORTED_LANGS } from "@/lib/i18n/translations";
 
 interface NavbarProps {
   activePath?: "/" | "/studio" | "/vault" | "/tracker" | "/design-system";
-  lang?: "en" | "de";
-  onToggleLang?: () => void;
 }
 
-export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarProps) {
-  const isDe = lang === "de";
+export function Navbar({ activePath = "/" }: NavbarProps) {
+  const { lang, setLang, t } = useLanguage();
+  const nav = t.nav;
 
   return (
     <nav className="bf-nav no-print px-5 py-4 md:px-10 md:py-5">
@@ -32,7 +33,7 @@ export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarPr
               href="/#features"
               className="group inline-flex items-center gap-1 text-[14px] font-medium text-[#2a2a2d] transition-colors hover:text-[#0d0d10]"
             >
-              <span>{isDe ? "Funktionen" : "Features"}</span>
+              <span>{nav.features}</span>
               <ChevronDown className="h-3 w-3 transition-transform duration-300 group-hover:rotate-180" />
             </Link>
           </li>
@@ -41,7 +42,7 @@ export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarPr
               href="/#autoazubi"
               className="group inline-flex items-center gap-1 text-[14px] font-medium text-[#2a2a2d] transition-colors hover:text-[#0d0d10]"
             >
-              <span>{isDe ? "Mit AutoAzubi" : "With AutoAzubi"}</span>
+              <span>{nav.autoazubi}</span>
               <ChevronDown className="h-3 w-3 transition-transform duration-300 group-hover:rotate-180" />
             </Link>
           </li>
@@ -52,7 +53,7 @@ export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarPr
                 activePath === "/vault" ? "font-semibold text-[#0d0d10] underline underline-offset-4" : "text-[#2a2a2d]"
               }`}
             >
-              {isDe ? "Tresor & OCR" : "Vault & OCR"}
+              {nav.vault}
             </Link>
           </li>
           <li>
@@ -62,7 +63,7 @@ export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarPr
                 activePath === "/studio" ? "font-semibold text-[#0d0d10] underline underline-offset-4" : "text-[#2a2a2d]"
               }`}
             >
-              {isDe ? "DIN 5008 Studio" : "DIN 5008 Studio"}
+              {nav.studio}
             </Link>
           </li>
           <li>
@@ -72,7 +73,7 @@ export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarPr
                 activePath === "/tracker" ? "font-semibold text-[#0d0d10] underline underline-offset-4" : "text-[#2a2a2d]"
               }`}
             >
-              {isDe ? "Stapel & CRM" : "Batch & Tracker"}
+              {nav.tracker}
             </Link>
           </li>
           <li>
@@ -84,7 +85,7 @@ export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarPr
                   : "text-[#2a2a2d]"
               }`}
             >
-              {isDe ? "Design-System" : "Design System"}
+              {nav.designSystem}
             </Link>
           </li>
           <li>
@@ -92,27 +93,42 @@ export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarPr
               href="/#pricing"
               className="text-[14px] font-medium text-[#2a2a2d] transition-colors hover:text-[#0d0d10]"
             >
-              {isDe ? "Preise" : "Pricing"}
+              {nav.pricing}
             </Link>
           </li>
         </ul>
 
         <div className="flex items-center gap-2.5">
-          {onToggleLang && (
-            <button
-              type="button"
-              onClick={onToggleLang}
-              className="cursor-pointer rounded-full border border-[#dad6c9] bg-white/70 px-3 py-1.5 text-[12px] font-semibold tracking-wide text-[#2a2a2d] transition hover:border-[#0d0d10] hover:text-[#0d0d10]"
-              aria-label="Toggle language"
-            >
-              {lang.toUpperCase()}
-            </button>
-          )}
+          <div
+            className="inline-flex items-center rounded-full border border-[#dad6c9] bg-white/75 p-0.5 shadow-sm"
+            role="group"
+            aria-label="Language switcher"
+            dir="ltr"
+          >
+            {SUPPORTED_LANGS.map((code) => {
+              const active = lang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  aria-pressed={active}
+                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                    active
+                      ? "bg-[#0d0d10] text-[#fafaf7]"
+                      : "text-[#57544d] hover:text-[#0d0d10]"
+                  }`}
+                >
+                  {code.toUpperCase()}
+                </button>
+              );
+            })}
+          </div>
           <Link
             href={activePath === "/studio" ? "/design-system" : "/studio"}
             className="obsidian-pill inline-flex items-center gap-1.5 px-5 py-2.5 text-[13.5px] font-medium no-underline md:px-6 md:py-3"
           >
-            <span>{activePath === "/studio" ? (isDe ? "Design-System" : "Design System") : isDe ? "Studio testen" : "Try Studio"}</span>
+            <span>{activePath === "/studio" ? nav.designSystem : nav.tryStudio}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>

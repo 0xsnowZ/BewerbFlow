@@ -17,20 +17,24 @@ import {
   Upload,
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
+import { useLanguage } from "@/components/ui/LanguageProvider";
 import { CandidateProfile, DocumentKind, VaultDocument } from "@/lib/schemas";
 import { TimelineDiagnostic } from "@/lib/ocr/extractor";
 
-const KIND_OPTIONS: { value: DocumentKind; label: string }[] = [
-  { value: "diploma", label: "Diplom / Ausbildungsnachweis" },
-  { value: "transcript", label: "Notenaufstellung / Zeugnis" },
-  { value: "language_cert", label: "Sprachzertifikat (telc / Goethe)" },
-  { value: "internship", label: "Praktikumsbescheinigung" },
-  { value: "work_photo", label: "Arbeitsprobe (Praxis-Foto)" },
-  { value: "portrait", label: "Bewerbungsfoto (Portrait)" },
-  { value: "other", label: "Sonstiges Dokument" },
+const KIND_KEYS: DocumentKind[] = [
+  "diploma",
+  "transcript",
+  "language_cert",
+  "internship",
+  "work_photo",
+  "portrait",
+  "other",
 ];
 
 export function VaultView() {
+  const { t, dir } = useLanguage();
+  const vt = t.vault;
+  const isRtl = dir === "rtl";
   const [profile, setProfile] = useState<CandidateProfile | null>(null);
   const [documents, setDocuments] = useState<VaultDocument[]>([]);
   const [diagnostics, setDiagnostics] = useState<TimelineDiagnostic[]>([]);
@@ -102,9 +106,9 @@ export function VaultView() {
       if (res.ok) {
         setProfile(data.profile);
         setDiagnostics(data.diagnostics || []);
-        flashStatus("Profil & Qualifikationen im Tresor gespeichert.");
+        flashStatus(vt.savedMsg);
       } else {
-        flashStatus(`Fehler: ${data.error}`);
+        flashStatus(`${data.error}`);
       }
     } finally {
       setSaving(false);
@@ -123,9 +127,9 @@ export function VaultView() {
         const res = await fetch("/api/vault/upload", { method: "POST", body: fd });
         const data = await res.json();
         if (!res.ok) {
-          flashStatus(`Upload-Fehler (${file.name}): ${data.error}`);
+          flashStatus(`${file.name}: ${data.error}`);
         } else {
-          flashStatus(`OCR abgeschlossen: ${data.document.originalName} (${data.document.ocr?.engine || "ok"})`);
+          flashStatus(`${vt.ocrDetected}: ${data.document.originalName} (${data.document.ocr?.engine || "ok"})`);
         }
       }
       setUploadCaption("");
@@ -147,7 +151,7 @@ export function VaultView() {
   const handleDeleteDoc = async (id: string) => {
     await fetch(`/api/vault/documents/${id}`, { method: "DELETE" });
     await loadVault();
-    flashStatus("Dokument aus Tresor & Speicher gelöscht.");
+    flashStatus(vt.deletedMsg);
   };
 
   const moveDoc = async (idx: number, dir: -1 | 1) => {
@@ -173,7 +177,7 @@ export function VaultView() {
     });
     if (res.ok) {
       await loadVault();
-      flashStatus("Demo-Portfolio wiederhergestellt.");
+      flashStatus(vt.resetMsg);
     }
   };
 
@@ -184,9 +188,9 @@ export function VaultView() {
       <main className="relative z-10 mx-auto max-w-[1400px] px-4 pt-24 pb-20 md:px-8 md:pt-28">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#dad6c9] pb-5">
           <div>
-            <div className="eyebrow mb-2">Candidate Vault &amp; OCR Intake</div>
+            <div className="eyebrow mb-2">{vt.eyebrow}</div>
             <h1 className="text-[28px] font-extrabold tracking-[-0.03em] text-[#0d0d10] md:text-[36px]">
-              Zeugnisse, Fotos &amp; Stammdaten-Tresor
+              {vt.title}
             </h1>
           </div>
 
@@ -201,13 +205,13 @@ export function VaultView() {
               onClick={handleResetDemo}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#2a2a2d] hover:border-[#0d0d10]"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Reset Sample
+              <RotateCcw className="h-3.5 w-3.5" /> {vt.resetBtn}
             </button>
             <Link
               href="/studio"
               className="obsidian-pill inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-semibold no-underline"
             >
-              <span>Weiter zum DIN 5008 Studio</span>
+              <span>{vt.nextStudioBtn}</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -218,31 +222,31 @@ export function VaultView() {
           <form onSubmit={handleSaveProfile} className="tactile-card space-y-4 p-6 md:p-7">
             <div className="flex items-center justify-between">
               <h2 className="text-[19px] font-bold tracking-tight text-[#0d0d10]">
-                Bewerberprofil (Ground-Truth für KI)
+                {vt.profileHeading}
               </h2>
               <button
                 type="submit"
                 disabled={saving || !profile}
                 className="obsidian-pill inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-[12.5px] font-semibold disabled:opacity-50"
               >
-                <Save className="h-3.5 w-3.5" /> {saving ? "Speichert..." : "Speichern"}
+                <Save className="h-3.5 w-3.5" /> {saving ? vt.savingBtn : vt.saveBtn}
               </button>
             </div>
 
             {profile && (
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {[
-                  { key: "fullName", label: "Vollständiger Name", span: false },
-                  { key: "birthDate", label: "Geburtsdatum", span: false },
-                  { key: "email", label: "E-Mail", span: false },
-                  { key: "phone", label: "Telefon", span: false },
-                  { key: "address", label: "Wohnort / Adresse", span: false },
-                  { key: "drivingLicense", label: "Führerschein", span: false },
-                  { key: "targetProfession", label: "Ziel-Ausbildungsberuf", span: true },
-                  { key: "germanCert", label: "Sprachzertifikat", span: true },
-                  { key: "vocationalDiploma", label: "Berufsabschluss / Diplom", span: true },
-                  { key: "activeContinuation", label: "Aktuelle Weiterbildung", span: true },
-                  { key: "internship", label: "Praxiserfahrung / Praktikum", span: true },
+                  { key: "fullName", label: vt.fields.fullName, span: false },
+                  { key: "birthDate", label: vt.fields.birthDate, span: false },
+                  { key: "email", label: vt.fields.email, span: false },
+                  { key: "phone", label: vt.fields.phone, span: false },
+                  { key: "address", label: vt.fields.address, span: false },
+                  { key: "drivingLicense", label: vt.fields.drivingLicense, span: false },
+                  { key: "targetProfession", label: vt.fields.targetProfession, span: true },
+                  { key: "germanCert", label: vt.fields.germanCert, span: true },
+                  { key: "vocationalDiploma", label: vt.fields.vocationalDiploma, span: true },
+                  { key: "activeContinuation", label: vt.fields.activeContinuation, span: true },
+                  { key: "internship", label: vt.fields.internship, span: true },
                 ].map((field) => (
                   <label
                     key={field.key}
@@ -263,7 +267,7 @@ export function VaultView() {
                 ))}
 
                 <label className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d] sm:col-span-2">
-                  <span>Kompetenzen (kommagetrennt)</span>
+                  <span>{vt.fields.skills}</span>
                   <input
                     type="text"
                     value={skillsText}
@@ -305,12 +309,8 @@ export function VaultView() {
 
             {/* Upload Box */}
             <div className="tactile-card p-6">
-              <h2 className="text-[18px] font-bold text-[#0d0d10]">
-                Dokumente &amp; Fotos hochladen (OCR + PDF-Merge)
-              </h2>
-              <p className="mt-1 text-[12.5px] text-[#5c5a54]">
-                Unterstützt PDF (Zeugnisse, telc B2, OFPPT), PNG &amp; JPG (Bewerbungsfoto, Arbeitsproben). Max. 15 MB.
-              </p>
+              <h2 className="text-[18px] font-bold text-[#0d0d10]">{vt.uploadTitle}</h2>
+              <p className="mt-1 text-[12.5px] text-[#5c5a54]">{vt.uploadDesc}</p>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <select
@@ -319,15 +319,15 @@ export function VaultView() {
                   aria-label="Document type"
                   className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] font-medium text-[#0d0d10] outline-none"
                 >
-                  {KIND_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                  {KIND_KEYS.map((k) => (
+                    <option key={k} value={k}>
+                      {vt.kinds[k]}
                     </option>
                   ))}
                 </select>
                 <input
                   type="text"
-                  placeholder="Bildunterschrift / Notiz (optional)"
+                  placeholder={vt.captionPlaceholder}
                   value={uploadCaption}
                   onChange={(e) => setUploadCaption(e.target.value)}
                   className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] text-[#0d0d10] outline-none focus:border-[#0d0d10]"
@@ -337,11 +337,9 @@ export function VaultView() {
               <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#dad6c9] bg-[#f7f5f0] p-6 text-center transition hover:border-[#0d0d10]">
                 <Upload className="h-6 w-6 text-[#5c7838]" />
                 <span className="mt-2 text-[13.5px] font-bold text-[#0d0d10]">
-                  {uploading ? "OCR-Analyse & Speicherung läuft..." : "Dateien hier ablegen oder auswählen"}
+                  {uploading ? vt.dropUploading : vt.dropTitle}
                 </span>
-                <span className="mt-0.5 text-[11.5px] text-[#8a8780]">
-                  PDF-Text &amp; gescannte Urkunden werden lokal per pdftotext / Tesseract analysiert
-                </span>
+                <span className="mt-0.5 text-[11.5px] text-[#8a8780]">{vt.dropSub}</span>
                 <input
                   type="file"
                   multiple
@@ -356,14 +354,14 @@ export function VaultView() {
             <div className="tactile-card p-6">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-[16px] font-bold text-[#0d0d10]">
-                  Anlagen-Reihenfolge ({documents.length})
+                  {vt.orderTitle} ({documents.length})
                 </h3>
-                <span className="text-[11.5px] text-[#8a8780]">Aktive Anlagen werden ins PDF gemerged</span>
+                <span className="text-[11.5px] text-[#8a8780]">{vt.orderSub}</span>
               </div>
 
               {documents.length === 0 ? (
                 <div className="rounded-2xl bg-[#f7f5f0] p-5 text-center text-[13px] text-[#5c5a54]">
-                  Noch keine Dateien hochgeladen. Demo-Daten im Studio funktionieren auch sofort ohne Upload.
+                  {vt.emptyDocs}
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -376,16 +374,16 @@ export function VaultView() {
                         <div className="flex min-w-0 items-start gap-2.5">
                           <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#5c7838]" />
                           <div className="min-w-0">
-                            <div className="truncate text-[13px] font-bold text-[#0d0d10]">
+                            <div className="truncate text-[13px] font-bold text-[#0d0d10]" dir="ltr">
                               {doc.originalName}
                             </div>
                             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#5c5a54]">
                               <span className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#0d0d10]">
-                                {doc.kind}
+                                {vt.kinds[doc.kind] || doc.kind}
                               </span>
-                              <span>{(doc.sizeBytes / 1024).toFixed(0)} KB</span>
+                              <span dir="ltr">{(doc.sizeBytes / 1024).toFixed(0)} KB</span>
                               {doc.ocr?.engine && (
-                                <span className="rounded bg-[#bfd58f]/60 px-1.5 py-0.5 font-semibold text-[#354b19]">
+                                <span className="rounded bg-[#bfd58f]/60 px-1.5 py-0.5 font-semibold text-[#354b19]" dir="ltr">
                                   OCR: {doc.ocr.engine}
                                 </span>
                               )}
@@ -433,10 +431,10 @@ export function VaultView() {
                       </div>
 
                       {doc.ocr?.credentialTitle && (
-                        <div className="mt-2 rounded-xl bg-white px-3 py-2 text-[11.5px] text-[#2a2a2d]">
-                          <strong>Erkannt:</strong> {doc.ocr.credentialTitle}
-                          {doc.ocr.gradeOrScore ? ` · Note: ${doc.ocr.gradeOrScore}` : ""}
-                          {doc.ocr.institution ? ` · ${doc.ocr.institution}` : ""}
+                        <div className={`mt-2 rounded-xl bg-white px-3 py-2 text-[11.5px] text-[#2a2a2d] ${isRtl ? "text-start" : ""}`}>
+                          <strong>{vt.ocrDetected}:</strong> <span dir="ltr">{doc.ocr.credentialTitle}</span>
+                          {doc.ocr.gradeOrScore ? <span dir="ltr"> · {doc.ocr.gradeOrScore}</span> : ""}
+                          {doc.ocr.institution ? <span dir="ltr"> · {doc.ocr.institution}</span> : ""}
                         </div>
                       )}
 
@@ -450,7 +448,7 @@ export function VaultView() {
                             }
                             className="accent-[#0d0d10]"
                           />
-                          <span>Ins PDF-Paket aufnehmen</span>
+                          <span>{vt.includeToggle}</span>
                         </label>
                       </div>
                     </div>

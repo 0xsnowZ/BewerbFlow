@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
+import { useLanguage } from "@/components/ui/LanguageProvider";
 import { needsFollowUpReminder } from "@/lib/outreach/drip";
 import {
   ApplicationRecord,
@@ -22,19 +23,20 @@ import {
   TargetLead,
 } from "@/lib/schemas";
 
-const KANBAN_COLUMNS: {
-  id: ApplicationStatus;
-  title: string;
+const KANBAN_COLUMN_DEFS: {
+  id: "draft" | "queued" | "sent" | "interview" | "offer";
   badgeClass: string;
 }[] = [
-  { id: "draft", title: "Entwürfe (Review)", badgeClass: "bg-[#e5e2da] text-[#2a2a2d]" },
-  { id: "queued", title: "Geplant (Safe Drip)", badgeClass: "bg-[#ffd66b]/55 text-[#4d3300]" },
-  { id: "sent", title: "Gesendet", badgeClass: "bg-[#bfd58f]/70 text-[#22320e]" },
-  { id: "interview", title: "Vorstellungsgespräch", badgeClass: "bg-[#b5e3f2] text-[#0c3f57]" },
-  { id: "offer", title: "Zusage / Angebot", badgeClass: "bg-[#0d0d10] text-[#bfd58f]" },
+  { id: "draft", badgeClass: "bg-[#e5e2da] text-[#2a2a2d]" },
+  { id: "queued", badgeClass: "bg-[#ffd66b]/55 text-[#4d3300]" },
+  { id: "sent", badgeClass: "bg-[#bfd58f]/70 text-[#22320e]" },
+  { id: "interview", badgeClass: "bg-[#b5e3f2] text-[#0c3f57]" },
+  { id: "offer", badgeClass: "bg-[#0d0d10] text-[#bfd58f]" },
 ];
 
 export function TrackerView() {
+  const { lang, t } = useLanguage();
+  const tt = t.tracker;
   const [applications, setApplications] = useState<ApplicationRecord[]>([]);
   const [leads, setLeads] = useState<TargetLead[]>([]);
   const [dripConfig, setDripConfig] = useState<DripConfig>({
@@ -222,9 +224,9 @@ export function TrackerView() {
       <main className="relative z-10 mx-auto max-w-[1440px] px-4 pt-24 pb-20 md:px-8 md:pt-28">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#dad6c9] pb-5">
           <div>
-            <div className="eyebrow mb-1.5">Phase 3–4 · Batch Tailoring &amp; Safe Drip CRM</div>
+            <div className="eyebrow mb-1.5">{tt.eyebrow}</div>
             <h1 className="text-[28px] font-extrabold tracking-[-0.03em] text-[#0d0d10] md:text-[36px]">
-              Stapel-Generator &amp; Bewerbungs-Tracker
+              {tt.title}
             </h1>
           </div>
 
@@ -239,7 +241,7 @@ export function TrackerView() {
                 smtpConfigured ? "bg-[#bfd58f] text-[#0d0d10]" : "bg-[#e5e2da] text-[#2a2a2d]"
               }`}
             >
-              {smtpConfigured ? "SMTP Aktiv" : "MIME Vorschau / mailto: Modus"}
+              {smtpConfigured ? tt.smtpActive : tt.mimeMode}
             </span>
           </div>
         </header>
@@ -250,7 +252,7 @@ export function TrackerView() {
           <div className="tactile-card p-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[18px] font-bold text-[#0d0d10]">
-                1. Stapel-Bewerbungen generieren ({selectedLeadIds.length}/{leads.length} Leads)
+                {tt.batchTitle} ({selectedLeadIds.length}/{leads.length} {tt.leadsSuffix})
               </h2>
               <button
                 type="button"
@@ -261,7 +263,7 @@ export function TrackerView() {
                 }
                 className="cursor-pointer text-[11.5px] font-semibold text-[#5c7838] underline"
               >
-                {selectedLeadIds.length === leads.length ? "Keine" : "Alle wählen"}
+                {selectedLeadIds.length === leads.length ? tt.selectNone : tt.selectAll}
               </button>
             </div>
 
@@ -277,6 +279,7 @@ export function TrackerView() {
                         checked ? prev.filter((x) => x !== lead.id) : [...prev, lead.id]
                       )
                     }
+                    dir="ltr"
                     className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
                       checked
                         ? "border-[#0d0d10] bg-[#0d0d10] text-white"
@@ -292,7 +295,7 @@ export function TrackerView() {
             <div className="mt-4 flex flex-wrap gap-3">
               <input
                 type="text"
-                placeholder="Optionaler Schwerpunkt für alle (z.B. Kältetechnik & Zuverlässigkeit)"
+                placeholder={tt.batchFocusPlaceholder}
                 value={batchFocus}
                 onChange={(e) => setBatchFocus(e.target.value)}
                 className="flex-1 rounded-full border border-[#dad6c9] bg-[#f7f5f0] px-4 py-2 text-[12.5px] text-[#0d0d10] outline-none focus:border-[#0d0d10]"
@@ -304,7 +307,7 @@ export function TrackerView() {
                 className="obsidian-pill inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-[13px] font-semibold disabled:opacity-50"
               >
                 <Sparkles className="h-4 w-4 text-[#bfd58f]" />
-                <span>{generatingBatch ? "Erstellt PDFs..." : "Alle PDF-Mappen erstellen"}</span>
+                <span>{generatingBatch ? tt.batchGeneratingBtn : tt.batchGenerateBtn}</span>
               </button>
             </div>
           </div>
@@ -313,16 +316,16 @@ export function TrackerView() {
           <div className="tactile-card p-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[18px] font-bold text-[#0d0d10]">
-                2. Safe Drip Queue (Anti-Spam-Staffelung)
+                {tt.dripTitle}
               </h2>
               <span className="rounded-full bg-[#bfd58f]/60 px-3 py-1 text-[11px] font-bold text-[#22320e]">
-                {queuedCount} geplant
+                {queuedCount} {tt.plannedBadge}
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-3 text-[12px]">
               <label className="flex flex-col gap-1 font-semibold text-[#2a2a2d]">
-                <span>Min. Abstand (Min.)</span>
+                <span>{tt.minGap}</span>
                 <input
                   type="number"
                   min={1}
@@ -335,7 +338,7 @@ export function TrackerView() {
                 />
               </label>
               <label className="flex flex-col gap-1 font-semibold text-[#2a2a2d]">
-                <span>Max. Abstand (Min.)</span>
+                <span>{tt.maxGap}</span>
                 <input
                   type="number"
                   min={1}
@@ -348,7 +351,7 @@ export function TrackerView() {
                 />
               </label>
               <label className="flex flex-col gap-1 font-semibold text-[#2a2a2d]">
-                <span>Tageslimit</span>
+                <span>{tt.dailyCap}</span>
                 <input
                   type="number"
                   min={1}
@@ -372,7 +375,7 @@ export function TrackerView() {
                   }
                   className="accent-[#0d0d10]"
                 />
-                <span>Nur Mo–Fr 07:30–17:30 CET</span>
+                <span>{tt.businessHours}</span>
               </label>
 
               <div className="flex flex-wrap gap-2">
@@ -382,7 +385,7 @@ export function TrackerView() {
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12px] font-semibold text-[#0d0d10]"
                 >
                   {dripConfig.paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-                  <span>{dripConfig.paused ? "Fortsetzen" : "Pause"}</span>
+                  <span>{dripConfig.paused ? tt.resumeBtn : tt.pauseBtn}</span>
                 </button>
                 <button
                   type="button"
@@ -391,7 +394,7 @@ export function TrackerView() {
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0d0d10] bg-[#bfd58f] px-4 py-2 text-[12.5px] font-bold text-[#0d0d10]"
                 >
                   <CalendarClock className="h-3.5 w-3.5" />
-                  <span>{scheduling ? "Plant..." : "Entwürfe planen"}</span>
+                  <span>{scheduling ? tt.schedulingBtn : tt.scheduleBtn}</span>
                 </button>
                 <button
                   type="button"
@@ -400,7 +403,7 @@ export function TrackerView() {
                   className="obsidian-pill inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-[12.5px] font-semibold disabled:opacity-45"
                 >
                   <Send className="h-3.5 w-3.5 text-[#bfd58f]" />
-                  <span>{sending ? "Sendet..." : "Nächste senden"}</span>
+                  <span>{sending ? tt.sendingBtn : tt.sendNextBtn}</span>
                 </button>
               </div>
             </div>
@@ -409,13 +412,14 @@ export function TrackerView() {
 
         {/* KANBAN CRM BOARD */}
         <section className="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-5">
-          {KANBAN_COLUMNS.map((col) => {
+          {KANBAN_COLUMN_DEFS.map((col) => {
             const colApps = applications.filter((a) => a.status === col.id);
+            const colTitle = tt.columns[col.id];
             return (
               <div key={col.id} className="rounded-[24px] border border-[#dad6c9] bg-[#f7f5f0] p-3.5">
                 <div className="mb-3 flex items-center justify-between px-1">
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${col.badgeClass}`}>
-                    {col.title}
+                    {colTitle}
                   </span>
                   <span className="text-[12px] font-bold text-[#5c5a54]">{colApps.length}</span>
                 </div>
@@ -423,7 +427,7 @@ export function TrackerView() {
                 <div className="space-y-2.5">
                   {colApps.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-[#dad6c9] p-4 text-center text-[11.5px] text-[#8a8780]">
-                      Keine Einträge
+                      {tt.noItems}
                     </div>
                   ) : (
                     colApps.map((app) => {
@@ -431,7 +435,7 @@ export function TrackerView() {
                       return (
                         <div key={app.id} className="rounded-2xl bg-white p-3.5 shadow-xs">
                           <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
+                            <div className="min-w-0" dir="ltr">
                               <div className="truncate text-[13px] font-bold text-[#0d0d10]">
                                 {app.company}
                               </div>
@@ -451,17 +455,23 @@ export function TrackerView() {
 
                           {app.scheduledAt && app.status === "queued" && (
                             <div className="mt-2 rounded-lg bg-[#fff6db] px-2 py-1 text-[10.5px] font-medium text-[#5e4000]">
-                              Geplant: {new Date(app.scheduledAt).toLocaleString("de-DE", {
-                                weekday: "short",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
+                              {tt.plannedLabel}:{" "}
+                              <span dir="ltr">
+                                {new Date(app.scheduledAt).toLocaleString(
+                                  lang === "de" ? "de-DE" : lang === "ar" ? "ar-EG" : "en-GB",
+                                  {
+                                    weekday: "short",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  }
+                                )}
+                              </span>
                             </div>
                           )}
 
                           {followUpDue && (
                             <div className="mt-2 rounded-lg bg-amber-100 px-2 py-1 text-[10.5px] font-bold text-amber-900">
-                              10+ Tage: Nachfassen empfohlen
+                              {tt.followUpBadge}
                             </div>
                           )}
 
@@ -472,13 +482,13 @@ export function TrackerView() {
                                 onClick={() => setReviewApp(app)}
                                 className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#f7f5f0] px-2 py-1 text-[11px] font-semibold text-[#0d0d10] hover:bg-[#e5e2da]"
                               >
-                                <Mail className="h-3 w-3" /> E-Mail
+                                <Mail className="h-3 w-3" /> {tt.emailBtn}
                               </button>
                               <a
                                 href={`/api/applications/${app.id}?download=pdf`}
                                 className="inline-flex items-center gap-1 rounded-lg bg-[#f7f5f0] px-2 py-1 text-[11px] font-semibold text-[#0d0d10] no-underline hover:bg-[#e5e2da]"
                               >
-                                <Download className="h-3 w-3" /> PDF
+                                <Download className="h-3 w-3" /> {tt.pdfBtn}
                               </a>
                             </div>
 
@@ -490,9 +500,9 @@ export function TrackerView() {
                               }
                               className="cursor-pointer rounded-lg border border-[#dad6c9] bg-white px-1.5 py-1 text-[10.5px] font-medium text-[#2a2a2d] outline-none"
                             >
-                              {KANBAN_COLUMNS.map((c) => (
+                              {KANBAN_COLUMN_DEFS.map((c) => (
                                 <option key={c.id} value={c.id}>
-                                  {c.title.split(" ")[0]}
+                                  {tt.columns[c.id]}
                                 </option>
                               ))}
                             </select>
@@ -520,10 +530,12 @@ export function TrackerView() {
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#dad6c9] pb-4">
               <div>
-                <div className="eyebrow mb-1">Human-in-the-Loop Outreach Review</div>
-                <h3 className="text-[20px] font-bold text-[#0d0d10]">{reviewApp.company}</h3>
+                <div className="eyebrow mb-1">{tt.modalEyebrow}</div>
+                <h3 className="text-[20px] font-bold text-[#0d0d10]" dir="ltr">{reviewApp.company}</h3>
                 <div className="text-[12px] text-[#5c5a54]">
-                  An: {reviewApp.recipientEmail || "Keine E-Mail hinterlegt"} · Anhang: {reviewApp.bundlePageCount} Seiten ({(reviewApp.bundleSizeBytes / 1024).toFixed(0)} KB)
+                  {tt.modalTo}: <span dir="ltr">{reviewApp.recipientEmail || "—"}</span> · {tt.modalAttachment}:{" "}
+                  <span dir="ltr">{reviewApp.bundlePageCount}</span> {tt.modalPages} (
+                  <span dir="ltr">{(reviewApp.bundleSizeBytes / 1024).toFixed(0)} KB</span>)
                 </div>
               </div>
               <button
@@ -537,9 +549,10 @@ export function TrackerView() {
 
             <div className="mt-4 space-y-3">
               <label className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d]">
-                <span>Betreff</span>
+                <span>{tt.modalSubject}</span>
                 <input
                   type="text"
+                  dir="ltr"
                   value={reviewApp.emailSubject}
                   onChange={(e) =>
                     setReviewApp({ ...reviewApp, emailSubject: e.target.value })
@@ -549,9 +562,10 @@ export function TrackerView() {
               </label>
 
               <label className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d]">
-                <span>E-Mail-Text</span>
+                <span>{tt.modalBody}</span>
                 <textarea
                   rows={8}
+                  dir="ltr"
                   value={reviewApp.emailBody}
                   onChange={(e) =>
                     setReviewApp({ ...reviewApp, emailBody: e.target.value })
@@ -561,10 +575,10 @@ export function TrackerView() {
               </label>
 
               <label className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d]">
-                <span>Persönliche Notiz / Rückrufdatum</span>
+                <span>{tt.modalNotes}</span>
                 <input
                   type="text"
-                  placeholder="z.B. Telefonat mit Frau Bergmann am Montag"
+                  placeholder={tt.modalNotesPlaceholder}
                   value={reviewApp.notes}
                   onChange={(e) => setReviewApp({ ...reviewApp, notes: e.target.value })}
                   className="rounded-xl border border-[#dad6c9] bg-white px-3 py-2 text-[13px] font-normal text-[#0d0d10]"
@@ -581,7 +595,7 @@ export function TrackerView() {
                     )}&body=${encodeURIComponent(reviewApp.emailBody)}`}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10] no-underline"
                   >
-                    In Mail-App öffnen
+                    {tt.modalMailto}
                   </a>
                 )}
               </div>
@@ -592,7 +606,7 @@ export function TrackerView() {
                   onClick={handleSaveReviewEmail}
                   className="cursor-pointer rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10]"
                 >
-                  Speichern
+                  {tt.modalSave}
                 </button>
                 <button
                   type="button"
@@ -601,7 +615,7 @@ export function TrackerView() {
                   className="obsidian-pill inline-flex cursor-pointer items-center gap-2 px-5 py-2 text-[12.5px] font-semibold disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5 text-[#bfd58f]" />
-                  <span>{sending ? "Sendet..." : "Jetzt senden"}</span>
+                  <span>{sending ? tt.sendingBtn : tt.modalSendNow}</span>
                 </button>
               </div>
             </div>

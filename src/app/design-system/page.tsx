@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, FileText, Layers, Send, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
+import { useLanguage } from "@/components/ui/LanguageProvider";
 
 const COLOR_TOKENS = [
   { name: "--bg Canvas", hex: "#efede8", textDark: true, role: "Warm architectural paper background" },
@@ -17,6 +18,9 @@ const COLOR_TOKENS = [
 ];
 
 export default function DesignSystemPage() {
+  const { t, dir } = useLanguage();
+  const ds = t.designSystem;
+  const isRtl = dir === "rtl";
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
 
   const copyColor = (hex: string) => {
@@ -33,21 +37,21 @@ export default function DesignSystemPage() {
 
       <main className="relative z-10 mx-auto max-w-[1320px] px-5 pt-28 pb-24 md:px-10 md:pt-32">
         <header className="mb-12 border-b border-[#dad6c9] pb-8">
-          <div className="eyebrow mb-3">Design Language · Bold-Modern Edition</div>
+          <div className="eyebrow mb-3">{ds.eyebrow}</div>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <h1 className="text-[clamp(34px,5vw,64px)] font-extrabold leading-[1.02] tracking-[-0.04em] text-[#0d0d10]">
-                BewerbFlow UI System
+              <h1 className="headline text-[clamp(34px,5vw,64px)] font-extrabold leading-[1.02] tracking-[-0.04em] text-[#0d0d10]">
+                {ds.title}
               </h1>
               <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#2a2a2d]">
-                Translated directly from our tactile warm-stone &amp; obsidian-pill GSAP landing architecture: subtle paper grain, multi-layered organic shadows, sage readiness indicators, and crisp DIN 5008 A4 clarity.
+                {ds.subtitle}
               </p>
             </div>
             <Link
               href="/studio"
               className="obsidian-pill inline-flex items-center gap-2 px-6 py-3 text-[13.5px] font-semibold no-underline"
             >
-              <span>Inspect in Studio</span>
+              <span>{ds.inspectStudio}</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -56,7 +60,7 @@ export default function DesignSystemPage() {
         {/* Color Tokens */}
         <section className="mb-14">
           <h2 className="mb-5 text-[22px] font-bold tracking-[-0.025em] text-[#0d0d10]">
-            Color Tokens (Click to copy Hex)
+            {ds.colorsTitle}
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {COLOR_TOKENS.map((tok) => (
@@ -64,21 +68,22 @@ export default function DesignSystemPage() {
                 key={tok.name}
                 type="button"
                 onClick={() => copyColor(tok.hex)}
-                className="tactile-card cursor-pointer overflow-hidden border border-[#dad6c9]/60 p-0 text-left transition-transform hover:-translate-y-1"
+                className="tactile-card cursor-pointer overflow-hidden border border-[#dad6c9]/60 p-0 text-start transition-transform hover:-translate-y-1"
               >
                 <div
                   className="flex h-24 items-end justify-between p-4"
                   style={{ backgroundColor: tok.hex }}
                 >
                   <span
+                    dir="ltr"
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       tok.textDark ? "bg-black/10 text-[#0d0d10]" : "bg-white/15 text-white"
                     }`}
                   >
-                    {copiedHex === tok.hex ? "Copied!" : tok.hex}
+                    {copiedHex === tok.hex ? ds.copied : tok.hex}
                   </span>
                 </div>
-                <div className="p-4">
+                <div className="p-4" dir="ltr">
                   <div className="text-[14px] font-bold text-[#0d0d10]">{tok.name}</div>
                   <div className="mt-1 text-[12px] text-[#5c5a54]">{tok.role}</div>
                 </div>
@@ -90,7 +95,7 @@ export default function DesignSystemPage() {
         {/* Primitives & Tactile Surfaces */}
         <section className="mb-14 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="tactile-card p-7">
-            <div className="eyebrow mb-3">Buttons, Pills &amp; Tactile Gems</div>
+            <div className="eyebrow mb-3">{ds.primitivesTitle}</div>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <button type="button" className="obsidian-pill cursor-pointer px-6 py-3 text-[13.5px] font-semibold">
                 Obsidian Primary Pill
@@ -123,27 +128,25 @@ export default function DesignSystemPage() {
           </div>
 
           <div className="tactile-card p-7">
-            <div className="eyebrow mb-3">Typography &amp; Motion Rules</div>
+            <div className="eyebrow mb-3">{ds.motionTitle}</div>
             <div className="space-y-4">
               <div className="border-b border-[#dad6c9] pb-3">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a8780]">
-                  Display Headline · Inter 800 · -0.045em
+                <div className={`text-[11px] font-semibold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.2em]"}`} dir="ltr">
+                  Display Headline · Inter 800 / Cairo RTL · -0.045em (LTR) / 0 (RTL)
                 </div>
-                <div className="mt-1 text-[34px] font-extrabold leading-none tracking-[-0.045em] text-[#0d0d10]">
-                  Turn Every Lead Into Hired Results
+                <div className="headline mt-1 text-[34px] font-extrabold leading-none tracking-[-0.045em] text-[#0d0d10]">
+                  {t.landing.w1} {t.landing.w2} {t.landing.w4}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4 text-[12.5px] text-[#2a2a2d]">
+              <div className="grid grid-cols-1 gap-4 text-[12.5px] text-[#2a2a2d] sm:grid-cols-2">
                 <div className="rounded-2xl bg-[#f7f5f0] p-3.5">
-                  <div className="font-bold text-[#0d0d10]">Marketing Canvas</div>
-                  <p className="mt-1">
-                    GSAP staggered word masks, `back.out(1.6)` pill springs, and subtle hover parallax.
-                  </p>
+                  <div className="font-bold text-[#0d0d10]">{ds.rtlCardTitle}</div>
+                  <p className="mt-1">{ds.rtlCardDesc}</p>
                 </div>
                 <div className="rounded-2xl bg-[#f7f5f0] p-3.5">
                   <div className="font-bold text-[#0d0d10]">Studio Ergonomics</div>
                   <p className="mt-1">
-                    Zero idle bobbing in the editor; `prefers-reduced-motion` disables choreography globally.
+                    Zero idle bobbing in the editor; prefers-reduced-motion disables choreography globally.
                   </p>
                 </div>
               </div>

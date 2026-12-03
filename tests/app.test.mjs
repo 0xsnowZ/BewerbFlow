@@ -14,6 +14,9 @@ test("BewerbFlow - bold-modern design tokens are defined in globals.css", () => 
   }
   assert.ok(css.includes("prefers-reduced-motion: reduce"), "Must support reduced motion");
   assert.ok(css.includes("@media print"), "Must define A4 print rules");
+  assert.ok(css.includes('[dir="rtl"] body'), "Must configure RTL Cairo typography");
+  assert.ok(css.includes("var(--font-cairo)"), "Must reference Cairo font variable");
+  assert.ok(css.includes("direction: ltr;"), "Must lock German DIN 5008 .a4-sheet strictly LTR");
 });
 
 test("BewerbFlow - Phase 1 routes and components exist cleanly", () => {
@@ -26,11 +29,16 @@ test("BewerbFlow - Phase 1 routes and components exist cleanly", () => {
     "src/components/studio/Din5008PreviewSheet.tsx",
     "src/components/studio/StudioView.tsx",
     "src/components/ui/MotionChoreographer.tsx",
+    "src/components/ui/LanguageProvider.tsx",
+    "src/lib/i18n/translations.ts",
     "src/lib/sample-portfolio.ts",
   ];
   for (const rel of required) {
     assert.ok(fs.existsSync(path.join(rootDir, rel)), `Missing file: ${rel}`);
   }
+  const layoutSrc = fs.readFileSync(path.join(rootDir, "src/app/layout.tsx"), "utf8");
+  assert.ok(layoutSrc.includes("--font-cairo"), "Root layout must configure Cairo Arabic font");
+  assert.ok(layoutSrc.includes("LanguageProvider"), "Root layout must wrap LanguageProvider");
 });
 
 test("BewerbFlow - sample portfolio data and DIN 5008 audit fixes match Youssef Boudada audit", () => {

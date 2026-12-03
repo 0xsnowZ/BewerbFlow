@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import * as XLSX from "xlsx";
 import { PDFDocument } from "pdf-lib";
+import { SUPPORTED_LANGS, TRANSLATIONS } from "@/lib/i18n/translations";
 import {
   analyzeVaultDiagnostics,
   extractStructuredFactsFromText,
@@ -300,5 +301,40 @@ test("Phase 3-4 Runtime - Safe Drip Scheduler, Daily Cap & MIME Mail Dispatch", 
     assert.ok(dispatchRes.mimeSizeBytes > fakePdf.byteLength);
   } finally {
     deleteBundlePdf(key);
+  }
+});
+
+function collectLeafStrings(node: unknown, prefix = ""): Array<[string, string]> {
+  if (typeof node === "string") {
+    return [[prefix, node]];
+  }
+  if (Array.isArray(node)) {
+    return node.flatMap((item, idx) => collectLeafStrings(item, `${prefix}[${idx}]`));
+  }
+  if (node && typeof node === "object") {
+    return Object.entries(node as Record<string, unknown>).flatMap(([k, v]) =>
+      collectLeafStrings(v, prefix ? `${prefix}.${k}` : k)
+    );
+  }
+  return [];
+}
+
+test("i18n - complete key parity across en, de, ar and Arabic script coverage", () => {
+  assert.deepEqual(SUPPORTED_LANGS, ["en", "de", "ar"]);
+  const baseEntries = collectLeafStrings(TRANSLATIONS.en);
+  const baseKeys = baseEntries.map(([k]) => k).sort();
+
+  for (const lang of SUPPORTED_LANGS) {
+    const entries = collectLeafStrings(TRANSLATIONS[lang]);
+    const keys = entries.map(([k]) => k).sort();
+    assert.deepEqual(keys, baseKeys, `Translation keys mismatch for locale: ${lang}`);
+    for (const [keyPath, val] of entries) {
+      assert.ok(val.trim().length > 0, `Empty translation string at ${lang}.${keyPath}`);
+    }
+  }
+
+  for (const ns of ["nav", "landing", "vault", "studio", "tracker", "designSystem"] as const) {
+    const serialized = JSON.stringify(TRANSLATIONS.ar[ns]);
+    assert.match(serialized, /[\u0600-\u06FF]/, `Missing Arabic script in ar.${ns}`);
   }
 });
