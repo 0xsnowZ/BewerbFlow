@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "BewerbFlow — DIN 5008 Auto-Bewerbung Studio & Motivationsschreiben SaaS",
+  description:
+    "Transform AutoAzubi leads and certificates into flawless German DIN 5008 Motivationsschreiben, Lebensläufe, Arbeitsproben, and compressed PDF application bundles.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={inter.variable}>
+      <body className="antialiased selection:bg-[#bfd58f] selection:text-[#0d0d10]">
+        <div className="grain" aria-hidden="true" />
+        {children}
+      </body>
+    </html>
+  );
+}
