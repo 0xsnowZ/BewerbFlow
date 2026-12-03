@@ -122,3 +122,54 @@ export const PdfCompileRequestSchema = z.object({
 });
 
 export type PdfCompileRequest = z.infer<typeof PdfCompileRequestSchema>;
+
+export const ApplicationStatusSchema = z.enum([
+  "draft",
+  "approved",
+  "queued",
+  "sent",
+  "replied",
+  "interview",
+  "offer",
+  "rejected",
+]);
+
+export type ApplicationStatus = z.infer<typeof ApplicationStatusSchema>;
+
+export const DripConfigSchema = z.object({
+  minGapMinutes: z.number().int().min(1).max(60).default(3),
+  maxGapMinutes: z.number().int().min(1).max(120).default(8),
+  dailyCap: z.number().int().min(1).max(100).default(25),
+  businessHoursOnly: z.boolean().default(true),
+  paused: z.boolean().default(false),
+});
+
+export type DripConfig = z.infer<typeof DripConfigSchema>;
+
+export const ApplicationRecordSchema = z.object({
+  id: z.string().min(1),
+  leadId: z.string().min(1),
+  company: z.string().min(1),
+  jobTitle: z.string().min(1),
+  recipientEmail: z.string().default(""),
+  recipientName: z.string().default(""),
+  city: z.string().default(""),
+  sourcePortal: z.string().default("AutoAzubi"),
+  status: ApplicationStatusSchema.default("draft"),
+  emailSubject: z.string().min(1),
+  emailBody: z.string().min(1),
+  draft: ApplicationDraftSchema,
+  bundleKey: z.string().default(""),
+  bundlePageCount: z.number().int().nonnegative().default(0),
+  bundleSizeBytes: z.number().int().nonnegative().default(0),
+  underEmailLimit: z.boolean().default(true),
+  scheduledAt: z.string().nullable().default(null),
+  sentAt: z.string().nullable().default(null),
+  deliveryMode: z.enum(["smtp", "gmail-oauth", "preview-simulated", "none"]).default("none"),
+  providerMessageId: z.string().default(""),
+  notes: z.string().default(""),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type ApplicationRecord = z.infer<typeof ApplicationRecordSchema>;

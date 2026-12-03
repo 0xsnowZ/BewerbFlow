@@ -15,10 +15,19 @@ import {
 import { parseAutoAzubiLeadsBuffer } from "@/lib/leads/importer";
 import { compileApplicationPdfBundle, toWinAnsiSafe } from "@/lib/pdf/compiler";
 import {
+  calculateStaggeredSchedule,
+  needsFollowUpReminder,
+  snapToBusinessWindow,
+} from "@/lib/outreach/drip";
+import { buildOutreachEmailCopy, dispatchApplicationEmail } from "@/lib/outreach/mailer";
+import {
   buildDefaultVaultState,
+  deleteBundlePdf,
   deleteStoredFile,
   detectAllowedMimeFromBytes,
+  readBundlePdfBytes,
   resolveSafeUploadPath,
+  storeBundlePdfBytes,
   storeUploadedFile,
 } from "@/lib/storage/repository";
 
@@ -199,5 +208,97 @@ test("Phase 2 Runtime - PDF bundle compiler creates valid DIN 5008 PDF & merges 
     assert.equal(reloaded.getPageCount(), 6);
   } finally {
     deleteStoredFile(storageKey);
+  }
+});
+
+test("Phase 3-4 Runtime - Safe Drip Scheduler, Daily Cap & MIME Mail Dispatch", async () => {
+  // Saturday 2026-12-05T10:00:00Z must advance cleanly out of weekend into Monday business hours
+  const sat = new Date("2026-12-05T10:00:00Z");
+  const snapped = snapToBusinessWindow(
+    sat,
+    { minGapMinutes: 3, maxGapMinutes: 8, dailyCap: 25, businessHoursOnly: true, paused: false },
+    new Map()
+  );
+  const berlinWeekday = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    weekday: "short",
+  }).format(snapped);
+  assert.notEqual(berlinWeekday, "Sat");
+  assert.notEqual(berlinWeekday, "Sun");
+
+  // Enforce daily cap = 2 spills 3rd slot to next business day
+  const slots = calculateStaggeredSchedule(
+    3,
+    { minGapMinutes: 4, maxGapMinutes: 4, dailyCap: 2, businessHoursOnly: true, paused: false },
+    new Date("2026-12-07T08:00:00Z"),
+    [],
+    () => 0.5
+  );
+  assert.equal(slots.length, 3);
+  const gap12 = (new Date(slots[1]).getTime() - new Date(slots[0]).getTime()) / 60000;
+  assert.equal(gap12, 4);
+  const day1 = new Date(slots[0]).toISOString().slice(0, 10);
+  const day3 = new Date(slots[2]).toISOString().slice(0, 10);
+  assert.notEqual(day1, day3, "3rd send must spill to next day when dailyCap=2");
+
+  // Follow-up reminder triggers after >= 10 days
+  const state = buildDefaultVaultState();
+  const baseApp = {
+    id: "app-1",
+    leadId: state.leads[0].id,
+    company: state.leads[0].company,
+    jobTitle: state.leads[0].jobTitle,
+    recipientEmail: "hr@example.de",
+    recipientName: "Frau Bergmann",
+    city: "Hamburg",
+    sourcePortal: "Arbeitsagentur",
+    status: "sent" as const,
+    emailSubject: "Bewerbung",
+    emailBody: "Sehr geehrte Frau Bergmann,",
+    draft: {
+      subject: "Bewerbung",
+      salutation: "Sehr geehrte Frau Bergmann,",
+      paragraphs: ["Test"],
+      closing: "Danke",
+      verifiedFactsUsed: [],
+      grammarFixesApplied: [],
+      hallucinationWarnings: [],
+      provider: "grounded-local" as const,
+    },
+    bundleKey: "",
+    bundlePageCount: 1,
+    bundleSizeBytes: 500,
+    underEmailLimit: true,
+    scheduledAt: null,
+    sentAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(),
+    deliveryMode: "preview-simulated" as const,
+    providerMessageId: "sim-1",
+    notes: "",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  assert.equal(needsFollowUpReminder(baseApp), true);
+  assert.equal(
+    needsFollowUpReminder({ ...baseApp, sentAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() }),
+    false
+  );
+
+  // Store & read compiled bundle + build MIME email preview
+  const copy = buildOutreachEmailCopy(state.profile, state.leads[0]);
+  assert.ok(copy.subject.includes("Youssef Boudada"));
+  const fakePdf = Buffer.from("%PDF-1.4\n%test\n");
+  const key = storeBundlePdfBytes(fakePdf, "testapp");
+  try {
+    const loaded = readBundlePdfBytes(key);
+    assert.ok(loaded && loaded.byteLength === fakePdf.byteLength);
+    const dispatchRes = await dispatchApplicationEmail({
+      profile: state.profile,
+      application: { ...baseApp, emailSubject: copy.subject, emailBody: copy.body },
+      pdfBytes: fakePdf,
+    });
+    assert.equal(dispatchRes.deliveryMode, "preview-simulated");
+    assert.ok(dispatchRes.mimeSizeBytes > fakePdf.byteLength);
+  } finally {
+    deleteBundlePdf(key);
   }
 });

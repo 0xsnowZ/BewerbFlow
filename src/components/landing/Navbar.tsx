@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 
 interface NavbarProps {
-  activePath?: "/" | "/studio" | "/vault" | "/design-system";
+  activePath?: "/" | "/studio" | "/vault" | "/tracker" | "/design-system";
   lang?: "en" | "de";
   onToggleLang?: () => void;
 }
@@ -63,6 +63,16 @@ export function Navbar({ activePath = "/", lang = "en", onToggleLang }: NavbarPr
               }`}
             >
               {isDe ? "DIN 5008 Studio" : "DIN 5008 Studio"}
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/tracker"
+              className={`text-[14px] font-medium transition-colors hover:text-[#0d0d10] ${
+                activePath === "/tracker" ? "font-semibold text-[#0d0d10] underline underline-offset-4" : "text-[#2a2a2d]"
+              }`}
+            >
+              {isDe ? "Stapel & CRM" : "Batch & Tracker"}
             </Link>
           </li>
           <li>

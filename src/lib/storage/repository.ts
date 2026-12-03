@@ -2,8 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import {
+  ApplicationRecord,
   CandidateProfile,
   CandidateProfileSchema,
+  DripConfig,
+  DripConfigSchema,
   TargetLead,
   VaultDocument,
 } from "@/lib/schemas";
@@ -13,15 +16,19 @@ export interface VaultState {
   profile: CandidateProfile;
   documents: VaultDocument[];
   leads: TargetLead[];
+  applications: ApplicationRecord[];
+  dripConfig: DripConfig;
   updatedAt: string;
 }
 
 const DATA_ROOT = path.resolve(process.cwd(), ".bewerbflow-data");
 const UPLOADS_DIR = path.join(DATA_ROOT, "uploads");
+const BUNDLES_DIR = path.join(DATA_ROOT, "bundles");
 const STATE_FILE = path.join(DATA_ROOT, "vault-state.json");
 
 function ensureDirs() {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  fs.mkdirSync(BUNDLES_DIR, { recursive: true });
 }
 
 export function buildDefaultVaultState(): VaultState {
@@ -48,6 +55,8 @@ export function buildDefaultVaultState(): VaultState {
       ...l,
       phone: "",
     })),
+    applications: [],
+    dripConfig: DripConfigSchema.parse({}),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -95,11 +104,13 @@ export function readVaultState(): VaultState {
   }
   try {
     const raw = fs.readFileSync(STATE_FILE, "utf8");
-    const parsed = JSON.parse(raw) as VaultState;
+    const parsed = JSON.parse(raw) as Partial<VaultState>;
     return {
       profile: CandidateProfileSchema.parse(parsed.profile),
       documents: Array.isArray(parsed.documents) ? parsed.documents : [],
       leads: Array.isArray(parsed.leads) ? parsed.leads : [],
+      applications: Array.isArray(parsed.applications) ? parsed.applications : [],
+      dripConfig: DripConfigSchema.parse(parsed.dripConfig || {}),
       updatedAt: parsed.updatedAt || new Date().toISOString(),
     };
   } catch {
@@ -142,6 +153,40 @@ export function readStoredFileBytes(storageKey: string): Buffer | null {
 
 export function deleteStoredFile(storageKey: string): boolean {
   const fullPath = resolveSafeUploadPath(storageKey);
+  if (fs.existsSync(fullPath)) {
+    fs.unlinkSync(fullPath);
+    return true;
+  }
+  return false;
+}
+
+export function resolveSafeBundlePath(bundleKey: string): string {
+  const safeName = path.basename(bundleKey);
+  const fullPath = path.resolve(BUNDLES_DIR, safeName);
+  if (!fullPath.startsWith(BUNDLES_DIR + path.sep)) {
+    throw new Error("Invalid bundle key path");
+  }
+  return fullPath;
+}
+
+export function storeBundlePdfBytes(bytes: Uint8Array, prefix = "bundle"): string {
+  ensureDirs();
+  const key = `${prefix}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.pdf`;
+  const dest = resolveSafeBundlePath(key);
+  fs.writeFileSync(dest, Buffer.from(bytes));
+  return key;
+}
+
+export function readBundlePdfBytes(bundleKey: string): Buffer | null {
+  if (!bundleKey) return null;
+  const fullPath = resolveSafeBundlePath(bundleKey);
+  if (!fs.existsSync(fullPath)) return null;
+  return fs.readFileSync(fullPath);
+}
+
+export function deleteBundlePdf(bundleKey: string): boolean {
+  if (!bundleKey) return false;
+  const fullPath = resolveSafeBundlePath(bundleKey);
   if (fs.existsSync(fullPath)) {
     fs.unlinkSync(fullPath);
     return true;
