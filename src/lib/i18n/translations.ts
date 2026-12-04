@@ -5,6 +5,7 @@ export const SUPPORTED_LANGS: AppLang[] = ["en", "de", "ar"];
 export const TRANSLATIONS = {
   en: {
     nav: {
+      brandTagline: "DIN 5008 Career Engine",
       features: "Features",
       autoazubi: "With AutoAzubi",
       vault: "Vault & OCR",
@@ -236,10 +237,19 @@ export const TRANSLATIONS = {
       rtlCardTitle: "RTL & DIN 5008 Protection",
       rtlCardDesc:
         "UI switches cleanly to Cairo font & RTL layout while German A4 sheets always stay locked LTR.",
+      brandSectionTitle: "Brand Mark & Vector Lockups",
+      brandSectionDesc:
+        "Architectural DIN 5008 A4 sheet fold paired with our signature sage approval seal — crisp from 16px favicon to 1200px showcase banners.",
+      brandPrimaryLockup: "Primary Lockup · Warm Stone",
+      brandDarkSurface: "Obsidian Surface · Dark Mode",
+      brandMarksTitle: "App Icon & Surface Variants",
+      downloadMarkSvg: "Download Mark SVG",
+      downloadWordmarkSvg: "Download Wordmark SVG",
     },
   },
   de: {
     nav: {
+      brandTagline: "DIN 5008 Bewerbungsstudio",
       features: "Funktionen",
       autoazubi: "Mit AutoAzubi",
       vault: "Tresor & OCR",
@@ -471,10 +481,19 @@ export const TRANSLATIONS = {
       rtlCardTitle: "RTL & DIN-5008-Schutz",
       rtlCardDesc:
         "Oberfläche wechselt sauber auf Cairo & RTL, während deutsche A4-Dokumente immer LTR bleiben.",
+      brandSectionTitle: "Markenlogo & Vektor-Lockups",
+      brandSectionDesc:
+        "Architektonischer DIN-5008-Blattknick kombiniert mit unserem Salbei-Prüfsiegel — gestochen scharf vom 16px-Favicon bis zum Banner.",
+      brandPrimaryLockup: "Primär-Lockup · Warm Stone",
+      brandDarkSurface: "Obsidian-Fläche · Dark Mode",
+      brandMarksTitle: "App-Icon & Flächen-Varianten",
+      downloadMarkSvg: "Icon-SVG laden",
+      downloadWordmarkSvg: "Wortmarke-SVG laden",
     },
   },
   ar: {
     nav: {
+      brandTagline: "محرك التقديم الاحترافي DIN 5008",
       features: "المزايا",
       autoazubi: "مع AutoAzubi",
       vault: "الخزنة و OCR",
@@ -706,6 +725,14 @@ export const TRANSLATIONS = {
       rtlCardTitle: "حماية اتجاه RTL ومعيار DIN 5008",
       rtlCardDesc:
         "تتحول الواجهة بالكامل إلى خط Cairo واتجاه RTL بينما تبقى مستندات A4 الألمانية باتجاه LTR الصحيح.",
+      brandSectionTitle: "شعار المنصة وهوية العلامة التجارية",
+      brandSectionDesc:
+        "ورقة DIN 5008 المعمارية المطوية مقترنة بختم القبول الأخضر الهادئ — واضحة بدقة تامة من أيقونة المتصفح 16px وحتى اللوحات الكبيرة.",
+      brandPrimaryLockup: "الشعار الرئيسي · خلفية فاتحة",
+      brandDarkSurface: "النسخة الداكنة · Obsidian",
+      brandMarksTitle: "أيقونة التطبيق وتنويعات الألوان",
+      downloadMarkSvg: "تحميل الأيقونة SVG",
+      downloadWordmarkSvg: "تحميل الشعار الكامل SVG",
     },
   },
 } as const;

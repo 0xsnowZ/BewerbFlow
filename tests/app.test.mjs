@@ -49,3 +49,24 @@ test("BewerbFlow - sample portfolio data and DIN 5008 audit fixes match Youssef 
   assert.ok(dataSrc.includes("237 / 300"));
   assert.ok(dataSrc.includes("Handwerkliches Geschick"));
 });
+
+test("BewerbFlow - bespoke brand logo, favicon, OpenGraph card & vector assets exist", () => {
+  const brandFiles = [
+    "src/app/icon.svg",
+    "src/app/apple-icon.tsx",
+    "src/app/opengraph-image.tsx",
+    "src/components/ui/BrandLogo.tsx",
+    "public/brand/bewerbflow-mark.svg",
+    "public/brand/bewerbflow-wordmark.svg",
+  ];
+  for (const rel of brandFiles) {
+    assert.ok(fs.existsSync(path.join(rootDir, rel)), `Missing brand asset: ${rel}`);
+  }
+  const markSvg = fs.readFileSync(path.join(rootDir, "public/brand/bewerbflow-mark.svg"), "utf8");
+  assert.ok(markSvg.includes("<svg"), "Mark SVG must have <svg> root");
+  assert.ok(markSvg.includes("#0d0d10"), "Mark SVG must use obsidian brand ink");
+  assert.ok(markSvg.includes("#bfd58f"), "Mark SVG must use sage approval seal");
+  const wordmarkSvg = fs.readFileSync(path.join(rootDir, "public/brand/bewerbflow-wordmark.svg"), "utf8");
+  assert.ok(wordmarkSvg.includes("Bewerb"), "Wordmark SVG must include Bewerb");
+  assert.ok(wordmarkSvg.includes("Flow"), "Wordmark SVG must include Flow");
+});

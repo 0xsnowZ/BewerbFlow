@@ -19,6 +19,7 @@ import {
 import { MotionChoreographer } from "@/components/ui/MotionChoreographer";
 import { Navbar } from "@/components/landing/Navbar";
 import { Din5008PreviewSheet } from "@/components/studio/Din5008PreviewSheet";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import {
   AUDIT_FIXES,
@@ -490,11 +491,14 @@ export function LandingView() {
         {/* ============ SECTION 5: OBSIDIAN CTA ============ */}
         <section className="cta-section mx-auto max-w-[1320px] px-5 pt-6 pb-20 md:px-10 md:pb-28">
           <div className="cta-obsidian grid grid-cols-1 items-center gap-10 p-9 md:grid-cols-[1.5fr_1fr] md:p-16">
-            <h2 className="relative z-10 text-[clamp(32px,4.2vw,58px)] font-extrabold leading-[1.03] tracking-[-0.035em]">
-              {t.ctaLine1}
-              <br />
-              <em className="cta-gradient-em">{t.ctaEm}</em>.
-            </h2>
+            <div className="relative z-10">
+              <BrandLogo tone="light" size="sm" showBadge className="mb-5" />
+              <h2 className="text-[clamp(32px,4.2vw,58px)] font-extrabold leading-[1.03] tracking-[-0.035em]">
+                {t.ctaLine1}
+                <br />
+                <em className="cta-gradient-em">{t.ctaEm}</em>.
+              </h2>
+            </div>
 
             <div className="relative z-10">
               <p className="mb-6 text-[15px] leading-[1.55] text-white/70">{t.ctaDesc}</p>
@@ -509,12 +513,18 @@ export function LandingView() {
           </div>
 
           <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#dad6c9] pt-6 text-[12.5px] text-[#5c5a54]">
-            <div>
-              <strong className="text-[#0d0d10]">BewerbFlow</strong> · {t.footerLeft}
-            </div>
-            <div className="flex items-center gap-5">
+            <Link href="/" className="group inline-flex items-center no-underline">
+              <BrandLogo size="sm" showBadge subtitle={t.footerLeft} />
+            </Link>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link href="/vault" className="text-[#2a2a2d] hover:text-[#0d0d10]">
+                {nav.vault}
+              </Link>
               <Link href="/studio" className="text-[#2a2a2d] hover:text-[#0d0d10]">
                 {nav.studio}
+              </Link>
+              <Link href="/tracker" className="text-[#2a2a2d] hover:text-[#0d0d10]">
+                {nav.tracker}
               </Link>
               <Link href="/design-system" className="text-[#2a2a2d] hover:text-[#0d0d10]">
                 {nav.designSystem}

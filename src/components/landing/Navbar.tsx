@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { SUPPORTED_LANGS } from "@/lib/i18n/translations";
 
@@ -16,15 +17,8 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
   return (
     <nav className="bf-nav no-print px-5 py-4 md:px-10 md:py-5">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4">
-        <Link href="/" className="group flex items-center gap-2.5 text-[#0d0d10] no-underline">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0d0d10] text-[#bfd58f] shadow-sm transition-transform duration-300 group-hover:scale-105">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <path d="m9 15 2 2 4-4" />
-            </svg>
-          </span>
-          <span className="text-[21px] font-bold tracking-[-0.03em]">BewerbFlow</span>
+        <Link href="/" className="group flex items-center text-[#0d0d10] no-underline">
+          <BrandLogo size="sm" subtitle={nav.brandTagline} />
         </Link>
 
         <ul className="hidden items-center gap-7 md:flex">
