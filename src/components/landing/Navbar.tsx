@@ -110,34 +110,23 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
           </div>
 
           {!loading && user ? (
-            <>
-              <div className="hidden items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white/90 py-1 ps-2.5 pe-1.5 shadow-xs sm:flex">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#bfd58f] text-[10.5px] font-bold text-[#0d0d10]">
-                  {user.name.trim().slice(0, 1).toUpperCase() || <UserCheck className="h-3 w-3" />}
-                </span>
-                <span className="max-w-[96px] truncate text-[12px] font-semibold text-[#0d0d10]">
-                  {user.name.split(" ")[0]}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => logout()}
-                  title={nav.signOut}
-                  aria-label={nav.signOut}
-                  className="cursor-pointer rounded-full p-1 text-[#5c5a54] transition hover:bg-[#efede8] hover:text-[#0d0d10]"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              {!isWorkspaceRoute && (
-                <Link
-                  href="/studio"
-                  className="obsidian-pill hidden items-center gap-1.5 whitespace-nowrap px-5 py-2.5 text-[13px] font-medium no-underline sm:inline-flex"
-                >
-                  <span>{nav.tryStudio}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
-                </Link>
-              )}
-            </>
+            <div className="hidden items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white/90 py-1 ps-2.5 pe-1.5 shadow-xs sm:flex">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#bfd58f] text-[10.5px] font-bold text-[#0d0d10]">
+                {user.name.trim().slice(0, 1).toUpperCase() || <UserCheck className="h-3 w-3" />}
+              </span>
+              <span className="max-w-[96px] truncate text-[12px] font-semibold text-[#0d0d10]">
+                {user.name.split(" ")[0]}
+              </span>
+              <button
+                type="button"
+                onClick={() => logout()}
+                title={nav.signOut}
+                aria-label={nav.signOut}
+                className="cursor-pointer rounded-full p-1 text-[#5c5a54] transition hover:bg-[#efede8] hover:text-[#0d0d10]"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
           ) : !isWorkspaceRoute && !isAuthPage ? (
             <Link
               href="/login"
@@ -183,31 +172,19 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
           {(!isAuthPage || (!loading && Boolean(user))) && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#dad6c9] pt-3">
               {!loading && user ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      logout();
-                    }}
-                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10]"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    <span>
-                      {user.name.split(" ")[0]} · {nav.signOut}
-                    </span>
-                  </button>
-                  {!isWorkspaceRoute && (
-                    <Link
-                      href="/studio"
-                      onClick={() => setMenuOpen(false)}
-                      className="obsidian-pill inline-flex min-h-[40px] items-center gap-1.5 px-5 py-2 text-[13px] font-semibold no-underline"
-                    >
-                      <span>{nav.tryStudio}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
-                    </Link>
-                  )}
-                </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    logout();
+                  }}
+                  className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>
+                    {user.name.split(" ")[0]} · {nav.signOut}
+                  </span>
+                </button>
               ) : (
                 <Link
                   href="/login"

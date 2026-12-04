@@ -126,6 +126,7 @@ test("BewerbFlow - landing page uses generic demo data and single unauthenticate
   );
   assert.ok(navbarSrc.includes('"/about"'), "Navbar must link to /about instead of design-system");
   assert.ok(!navbarSrc.includes("ChevronDown"), "Navbar must not render fake dropdown arrows on anchor links");
+  assert.ok(!navbarSrc.includes("nav.tryStudio"), "Navbar must hide Try Studio button when signed in");
   const aboutSrc = fs.readFileSync(path.join(rootDir, "src/components/about/AboutView.tsx"), "utf8");
   assert.ok(aboutSrc.includes("t.about"), "AboutView must render localized about content");
   const legacyDsSrc = fs.readFileSync(path.join(rootDir, "src/app/design-system/page.tsx"), "utf8");
@@ -138,6 +139,7 @@ test("BewerbFlow - landing page uses generic demo data and single unauthenticate
   const authSrc = fs.readFileSync(path.join(rootDir, "src/components/auth/AuthCard.tsx"), "utf8");
   assert.ok(authSrc.includes("showPassword"), "AuthCard must support password visibility toggle");
   assert.ok(authSrc.includes("panelHighlights"), "AuthCard must include editorial split showcase panel");
+  assert.ok(authSrc.includes("window.location.replace"), "AuthCard must use full navigation after login");
   const vaultSrc = fs.readFileSync(path.join(rootDir, "src/components/vault/VaultView.tsx"), "utf8");
   assert.ok(vaultSrc.includes("WorkspaceSteps"), "VaultView must include WorkspaceSteps pipeline nav");
   assert.ok(vaultSrc.includes("onDrop"), "VaultView must support drag-and-drop file upload");

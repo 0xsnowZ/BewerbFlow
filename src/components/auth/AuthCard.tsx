@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, Sparkles, User } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -20,9 +19,8 @@ export function AuthCard({
   initialFrom = "/studio",
   initialError = "",
 }: AuthCardProps) {
-  const router = useRouter();
   const { t, dir } = useLanguage();
-  const { googleConfigured, demoEnabled, refreshUser } = useAuth();
+  const { user, loading, googleConfigured, demoEnabled } = useAuth();
   const at = t.auth;
   const isRtl = dir === "rtl";
 
@@ -35,6 +33,12 @@ export function AuthCard({
   const [errorMsg, setErrorMsg] = useState(initialError ? at.errCancelled : "");
 
   const destination = initialFrom.startsWith("/") && !initialFrom.startsWith("//") ? initialFrom : "/studio";
+
+  useEffect(() => {
+    if (!loading && user) {
+      window.location.replace(new URL(destination, window.location.origin).toString());
+    }
+  }, [loading, user, destination]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,12 +56,12 @@ export function AuthCard({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error || "Authentication failed");
+        setSubmitting(false);
         return;
       }
-      await refreshUser();
-      router.replace(destination);
-      router.refresh();
-    } finally {
+      window.location.replace(new URL(destination, window.location.origin).toString());
+    } catch {
+      setErrorMsg("Network error. Please retry.");
       setSubmitting(false);
     }
   };
@@ -74,12 +78,12 @@ export function AuthCard({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMsg(data.error || "Demo login failed");
+        setSubmitting(false);
         return;
       }
-      await refreshUser();
-      router.replace(destination);
-      router.refresh();
-    } finally {
+      window.location.replace(new URL(destination, window.location.origin).toString());
+    } catch {
+      setErrorMsg("Network error. Please retry.");
       setSubmitting(false);
     }
   };
@@ -88,22 +92,22 @@ export function AuthCard({
     <>
       <Navbar activePath={mode === "register" ? "/register" : "/login"} />
 
-      <main className="relative z-10 mx-auto flex min-h-screen max-w-[1120px] items-center justify-center px-4 pt-24 pb-16 sm:px-6 md:pt-28">
-        <div className="grid w-full grid-cols-1 items-stretch gap-6 lg:grid-cols-[1.05fr_460px]">
+      <main className="relative z-10 mx-auto flex min-h-screen max-w-[1120px] flex-col justify-center px-4 pt-24 pb-10 sm:px-6 md:pt-28">
+        <div className="my-auto grid w-full grid-cols-1 items-stretch gap-6 lg:grid-cols-[1.05fr_460px]">
           {/* Editorial Obsidian Showcase Panel (Desktop) */}
-          <aside className="cta-obsidian hidden flex-col justify-between p-10 text-[#fafaf7] shadow-2xl lg:flex">
+          <aside className="cta-obsidian hidden flex-col justify-between p-7 text-[#fafaf7] shadow-2xl lg:flex lg:p-8">
             <div className="relative z-10">
               <BrandLogo tone="light" size="md" showBadge />
-              <h2 className="mt-10 text-[clamp(30px,3vw,42px)] font-extrabold leading-[1.08] tracking-[-0.035em]">
+              <h2 className="mt-7 text-[clamp(28px,2.8vw,38px)] font-extrabold leading-[1.08] tracking-[-0.035em]">
                 {at.panelTitle}
                 <br />
                 <span className="text-[#bfd58f]">{at.panelTitleEm}</span>
               </h2>
-              <p className="mt-4 max-w-md text-[14.5px] leading-[1.6] text-white/75">
+              <p className="mt-3.5 max-w-md text-[14px] leading-[1.6] text-white/75">
                 {at.panelDesc}
               </p>
 
-              <ul className="mt-8 space-y-3 border-t border-white/10 pt-6 text-[13.5px] text-white/90">
+              <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-[13px] text-white/90">
                 {at.panelHighlights.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#bfd58f]/20 text-[#bfd58f]">
@@ -115,7 +119,7 @@ export function AuthCard({
               </ul>
             </div>
 
-            <div className="relative z-10 flex flex-wrap items-center gap-2 border-t border-white/10 pt-6 text-[11px] font-semibold text-white/65" dir="ltr">
+            <div className="relative z-10 mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5 text-[11px] font-semibold text-white/65" dir="ltr">
               <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1">
                 German A4 Pro
               </span>
@@ -129,7 +133,7 @@ export function AuthCard({
           </aside>
 
           {/* Interactive Auth Card */}
-          <div className="tactile-card w-full p-6 sm:p-8 md:p-9">
+          <div className="tactile-card w-full p-6 sm:p-7">
             <div className="mb-5 flex items-center justify-between gap-3">
               <BrandLogo size="sm" showBadge className="lg:hidden" />
               <span className="eyebrow">{at.eyebrow}</span>

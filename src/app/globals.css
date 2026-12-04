@@ -95,7 +95,7 @@ body {
   left: 0;
   right: 0;
   z-index: 50;
-  background: rgba(239, 237, 232, 0.78);
+  background: rgba(239, 237, 232, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(20, 20, 22, 0.06);

@@ -38,6 +38,26 @@ export function getAuthSecret(): string {
   if (globalForSecret.__bfAuthSecret) {
     return globalForSecret.__bfAuthSecret;
   }
+
+  // On Vercel / AWS serverless runtimes (Node lambdas + Next.js Edge/Proxy),
+  // random files in ephemeral /tmp cannot be shared reliably across isolates.
+  // Derive a consistent deployment-level key when AUTH_SECRET is not set.
+  const isServerless = Boolean(
+    process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
+  );
+  if (isServerless) {
+    const seed =
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+      process.env.VERCEL_GIT_REPO_ID ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      "bewerbflow-serverless";
+    globalForSecret.__bfAuthSecret = crypto
+      .createHash("sha256")
+      .update(`${seed}::bf-hmac-key-v1`)
+      .digest("hex");
+    return globalForSecret.__bfAuthSecret;
+  }
+
   try {
     const secretFile = getDataSecretPath();
     if (fs.existsSync(/*turbopackIgnore: true*/ secretFile)) {
@@ -55,7 +75,7 @@ export function getAuthSecret(): string {
   } catch {
     globalForSecret.__bfAuthSecret = crypto
       .createHash("sha256")
-      .update(`${process.cwd()}:bewerbflow-fallback-secret`)
+      .update("bewerbflow-local-fallback-key-v1")
       .digest("hex");
     return globalForSecret.__bfAuthSecret;
   }
