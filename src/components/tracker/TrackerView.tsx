@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CalendarClock,
   Check,
@@ -27,14 +28,15 @@ const KANBAN_COLUMN_DEFS: {
   id: "draft" | "queued" | "sent" | "interview" | "offer";
   badgeClass: string;
 }[] = [
-  { id: "draft", badgeClass: "bg-[#e5e2da] text-[#2a2a2d]" },
-  { id: "queued", badgeClass: "bg-[#ffd66b]/55 text-[#4d3300]" },
-  { id: "sent", badgeClass: "bg-[#bfd58f]/70 text-[#22320e]" },
-  { id: "interview", badgeClass: "bg-[#b5e3f2] text-[#0c3f57]" },
-  { id: "offer", badgeClass: "bg-[#0d0d10] text-[#bfd58f]" },
-];
+    { id: "draft", badgeClass: "bg-[#e5e2da] text-[#2a2a2d]" },
+    { id: "queued", badgeClass: "bg-[#ffd66b]/55 text-[#4d3300]" },
+    { id: "sent", badgeClass: "bg-[#bfd58f]/70 text-[#22320e]" },
+    { id: "interview", badgeClass: "bg-[#b5e3f2] text-[#0c3f57]" },
+    { id: "offer", badgeClass: "bg-[#0d0d10] text-[#bfd58f]" },
+  ];
 
 export function TrackerView() {
+  const router = useRouter();
   const { lang, t } = useLanguage();
   const tt = t.tracker;
   const [applications, setApplications] = useState<ApplicationRecord[]>([]);
@@ -64,7 +66,13 @@ export function TrackerView() {
   useEffect(() => {
     let active = true;
     fetch("/api/applications")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (res.status === 401) {
+          router.replace("/login?from=/tracker");
+          return null;
+        }
+        return res.ok ? res.json() : null;
+      })
       .then((data) => {
         if (!active || !data) return;
         setApplications(data.applications || []);
@@ -73,11 +81,11 @@ export function TrackerView() {
         if (data.dripConfig) setDripConfig(data.dripConfig);
         setSmtpConfigured(Boolean(data.smtpConfigured));
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };
-  }, []);
+  }, [router]);
 
   const handleGenerateBatch = async () => {
     if (selectedLeadIds.length === 0) {
@@ -237,9 +245,8 @@ export function TrackerView() {
               </span>
             )}
             <span
-              className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-bold ${
-                smtpConfigured ? "bg-[#bfd58f] text-[#0d0d10]" : "bg-[#e5e2da] text-[#2a2a2d]"
-              }`}
+              className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-bold ${smtpConfigured ? "bg-[#bfd58f] text-[#0d0d10]" : "bg-[#e5e2da] text-[#2a2a2d]"
+                }`}
             >
               {smtpConfigured ? tt.smtpActive : tt.mimeMode}
             </span>
@@ -280,11 +287,10 @@ export function TrackerView() {
                       )
                     }
                     dir="ltr"
-                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
-                      checked
-                        ? "border-[#0d0d10] bg-[#0d0d10] text-white"
-                        : "border-[#dad6c9] bg-[#f7f5f0] text-[#2a2a2d]"
-                    }`}
+                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${checked
+                      ? "border-[#0d0d10] bg-[#0d0d10] text-white"
+                      : "border-[#dad6c9] bg-[#f7f5f0] text-[#2a2a2d]"
+                      }`}
                   >
                     {lead.company.split(" ").slice(0, 2).join(" ")} ({lead.city})
                   </button>

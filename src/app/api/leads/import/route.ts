@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { parseAutoAzubiLeadsBuffer } from "@/lib/leads/importer";
 import { readVaultState, writeVaultState } from "@/lib/storage/repository";
 
 export async function POST(request: Request) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   try {
     const contentType = request.headers.get("content-type") || "";
     let importedLeads = [];
@@ -27,11 +30,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const state = readVaultState();
-    const nextState = writeVaultState({
-      ...state,
-      leads: importedLeads,
-    });
+    const state = readVaultState(session.uid);
+    const nextState = writeVaultState(
+      {
+        ...state,
+        leads: importedLeads,
+      },
+      session.uid
+    );
 
     return NextResponse.json({
       count: nextState.leads.length,

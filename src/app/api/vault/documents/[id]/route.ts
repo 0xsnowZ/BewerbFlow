@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { DocumentKindSchema } from "@/lib/schemas";
 import {
   deleteStoredFile,
@@ -20,13 +21,15 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   const { id } = await context.params;
-  const state = readVaultState();
+  const state = readVaultState(session.uid);
   const doc = state.documents.find((d) => d.id === id);
   if (!doc) {
     return NextResponse.json({ error: "Document not found" }, { status: 404 });
   }
-  const bytes = readStoredFileBytes(doc.storageKey);
+  const bytes = readStoredFileBytes(doc.storageKey, session.uid);
   if (!bytes) {
     return NextResponse.json({ error: "Stored binary missing" }, { status: 404 });
   }
@@ -44,10 +47,12 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   try {
     const { id } = await context.params;
     const patch = PatchDocSchema.parse(await request.json());
-    const state = readVaultState();
+    const state = readVaultState(session.uid);
     const idx = state.documents.findIndex((d) => d.id === id);
     if (idx === -1) {
       return NextResponse.json({ error: "Document not found" }, { status: 404 });
@@ -57,7 +62,7 @@ export async function PATCH(
     nextDocs[idx] = updatedDoc;
     nextDocs.sort((a, b) => a.sortOrder - b.sortOrder);
 
-    writeVaultState({ ...state, documents: nextDocs });
+    writeVaultState({ ...state, documents: nextDocs }, session.uid);
     return NextResponse.json({ document: updatedDoc });
   } catch (err) {
     return NextResponse.json(
@@ -71,16 +76,18 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   const { id } = await context.params;
-  const state = readVaultState();
+  const state = readVaultState(session.uid);
   const doc = state.documents.find((d) => d.id === id);
   if (!doc) {
     return NextResponse.json({ error: "Document not found" }, { status: 404 });
   }
-  deleteStoredFile(doc.storageKey);
+  deleteStoredFile(doc.storageKey, session.uid);
   const nextDocs = state.documents
     .filter((d) => d.id !== id)
     .map((d, index) => ({ ...d, sortOrder: index }));
-  writeVaultState({ ...state, documents: nextDocs });
+  writeVaultState({ ...state, documents: nextDocs }, session.uid);
   return NextResponse.json({ deleted: id });
 }

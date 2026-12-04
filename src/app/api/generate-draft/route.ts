@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { generateGroundedDraft } from "@/lib/ai/writer";
 import { TargetLeadSchema } from "@/lib/schemas";
 import { readVaultState } from "@/lib/storage/repository";
@@ -12,9 +13,11 @@ const DraftRequestSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   try {
     const body = DraftRequestSchema.parse(await request.json());
-    const state = readVaultState();
+    const state = readVaultState(session.uid);
     const draft = await generateGroundedDraft({
       profile: state.profile,
       lead: body.lead,

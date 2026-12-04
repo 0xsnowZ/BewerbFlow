@@ -34,11 +34,25 @@ import {
   detectAllowedMimeFromBytes,
   isServerlessRuntime,
   readBundlePdfBytes,
+  readStoredFileBytes,
+  readVaultState,
   resolveDataRoot,
   resolveSafeUploadPath,
   storeBundlePdfBytes,
   storeUploadedFile,
+  writeVaultState,
 } from "@/lib/storage/repository";
+import {
+  hashPassword,
+  sanitizeRedirectPath,
+  signSessionToken,
+  verifyPassword,
+  verifySessionToken,
+} from "@/lib/auth/crypto";
+import {
+  authenticateUserWithPassword,
+  createUserWithPassword,
+} from "@/lib/auth/users";
 
 test("Phase 2 Runtime - upload magic-byte verification & path safety", () => {
   assert.equal(detectAllowedMimeFromBytes(Buffer.from("%PDF-1.7\n...")), "application/pdf");
@@ -406,4 +420,72 @@ test("Bewerbung Quality Upgrade - umlauts, 2-col CV, quality scoring & executive
   assert.ok(weakReport.totalScore < 70, `Expected weak draft < 70, got ${weakReport.totalScore}`);
   assert.equal(weakReport.checks.find((c) => c.id === "salutation")?.passed, false);
   assert.equal(weakReport.checks.find((c) => c.id === "style-orthography")?.passed, false);
+});
+
+test("Auth Security & Multi-Tenant Isolation - scrypt, HMAC tokens, open redirects & isolated user vaults", () => {
+  const hash = hashPassword("StrongPass!2027");
+  assert.ok(hash.startsWith("scrypt$"));
+  assert.equal(verifyPassword("StrongPass!2027", hash), true);
+  assert.equal(verifyPassword("WrongPass", hash), false);
+
+  assert.equal(sanitizeRedirectPath("/vault?tab=1"), "/vault?tab=1");
+  assert.equal(sanitizeRedirectPath("//evil.example/phish"), "/studio");
+  assert.equal(sanitizeRedirectPath("https://evil.example"), "/studio");
+
+  const token = signSessionToken({
+    uid: "usr-test1234",
+    email: "test@example.de",
+    name: "Test Applicant",
+    plan: "starter",
+    provider: "credentials",
+  });
+  const verified = verifySessionToken(token);
+  assert.equal(verified?.uid, "usr-test1234");
+  assert.equal(verifySessionToken(`${token.slice(0, -2)}xx`), null, "Tampered token must fail");
+
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "bf-auth-test-"));
+  const prevDir = process.env.BEWERBFLOW_DATA_DIR;
+  try {
+    process.env.BEWERBFLOW_DATA_DIR = tmpRoot;
+    const alice = createUserWithPassword({
+      name: "Alice Schmidt",
+      email: "alice@example.de",
+      password: "Password123!",
+    });
+    const bob = createUserWithPassword({
+      name: "Bob Weber",
+      email: "bob@example.de",
+      password: "Password456!",
+    });
+
+    assert.throws(
+      () =>
+        createUserWithPassword({
+          name: "Duplicate",
+          email: "ALICE@example.de",
+          password: "Password123!",
+        }),
+      /EMAIL_EXISTS/
+    );
+
+    assert.equal(authenticateUserWithPassword({ email: "alice@example.de", password: "wrong" }), null);
+    const authedAlice = authenticateUserWithPassword({ email: "alice@example.de", password: "Password123!" });
+    assert.equal(authedAlice?.id, alice.id);
+
+    const aliceVault = readVaultState(alice.id);
+    writeVaultState(
+      { ...aliceVault, profile: { ...aliceVault.profile, targetProfession: "Elektronikerin" } },
+      alice.id
+    );
+    const aliceFileKey = storeUploadedFile(Buffer.from("%PDF-1.4\nAliceSecret"), "application/pdf", alice.id);
+
+    const bobVault = readVaultState(bob.id);
+    assert.notEqual(bobVault.profile.targetProfession, "Elektronikerin");
+    assert.equal(bobVault.profile.fullName, "Bob Weber");
+    assert.equal(readStoredFileBytes(aliceFileKey, bob.id), null, "Bob must never access Alice's stored upload");
+  } finally {
+    if (prevDir === undefined) delete process.env.BEWERBFLOW_DATA_DIR;
+    else process.env.BEWERBFLOW_DATA_DIR = prevDir;
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
 });

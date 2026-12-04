@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cairo, Inter } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/components/ui/LanguageProvider";
+import { AuthProvider } from "@/components/ui/AuthProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -63,7 +64,9 @@ export default function RootLayout({
     >
       <body className="antialiased selection:bg-[#bfd58f] selection:text-[#0d0d10]">
         <div className="grain" aria-hidden="true" />
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

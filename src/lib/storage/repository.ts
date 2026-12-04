@@ -53,20 +53,57 @@ export function resolveDataRoot(): string {
   return path.resolve(process.cwd(), ".bewerbflow-data");
 }
 
-function getStoragePaths() {
+export function sanitizeUserId(userId?: string): string {
+  const cleaned = (userId || "default").replace(/[^a-zA-Z0-9_-]/g, "");
+  return cleaned.length >= 4 && cleaned.length <= 64 ? cleaned : "default";
+}
+
+function getStoragePaths(userId?: string) {
   const root = resolveDataRoot();
+  const safeUser = sanitizeUserId(userId);
+  const scopeRoot = safeUser === "default" ? root : path.join(root, "users", safeUser);
   return {
-    root,
-    uploadsDir: path.join(root, "uploads"),
-    bundlesDir: path.join(root, "bundles"),
-    stateFile: path.join(root, "vault-state.json"),
+    root: scopeRoot,
+    uploadsDir: path.join(scopeRoot, "uploads"),
+    bundlesDir: path.join(scopeRoot, "bundles"),
+    stateFile: path.join(scopeRoot, "vault-state.json"),
   };
 }
 
-function ensureDirs() {
-  const { uploadsDir, bundlesDir } = getStoragePaths();
+function ensureDirs(userId?: string) {
+  const { uploadsDir, bundlesDir } = getStoragePaths(userId);
   fs.mkdirSync(uploadsDir, { recursive: true });
   fs.mkdirSync(bundlesDir, { recursive: true });
+}
+
+export function buildStarterVaultState(seed: { fullName: string; email: string }): VaultState {
+  return {
+    profile: CandidateProfileSchema.parse({
+      fullName: seed.fullName.trim() || "New Applicant",
+      birthDate: "",
+      birthPlace: "",
+      nationality: "",
+      address: "Deutschland",
+      email: seed.email.trim(),
+      phone: "+49 ",
+      drivingLicense: "",
+      targetProfession: "Ausbildung (2027)",
+      germanCert: "",
+      vocationalDiploma: "",
+      activeContinuation: "",
+      internship: "",
+      skills: [],
+      languages: [{ name: "Deutsch", level: "B2" }],
+    }),
+    documents: [],
+    leads: SAMPLE_LEADS.map((l) => ({
+      ...l,
+      phone: "",
+    })),
+    applications: [],
+    dripConfig: DripConfigSchema.parse({}),
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 export function buildDefaultVaultState(): VaultState {
@@ -124,8 +161,8 @@ export function detectAllowedMimeFromBytes(buf: Buffer): string | null {
   return null;
 }
 
-export function resolveSafeUploadPath(storageKey: string): string {
-  const { uploadsDir } = getStoragePaths();
+export function resolveSafeUploadPath(storageKey: string, userId?: string): string {
+  const { uploadsDir } = getStoragePaths(userId);
   const safeName = path.basename(storageKey);
   const fullPath = path.resolve(uploadsDir, safeName);
   if (!fullPath.startsWith(uploadsDir + path.sep)) {
@@ -134,9 +171,9 @@ export function resolveSafeUploadPath(storageKey: string): string {
   return fullPath;
 }
 
-export function readVaultState(): VaultState {
-  ensureDirs();
-  const { stateFile } = getStoragePaths();
+export function readVaultState(userId?: string): VaultState {
+  ensureDirs(userId);
+  const { stateFile } = getStoragePaths(userId);
   if (!fs.existsSync(/*turbopackIgnore: true*/ stateFile)) {
     const initial = buildDefaultVaultState();
     fs.writeFileSync(/*turbopackIgnore: true*/ stateFile, JSON.stringify(initial, null, 2), "utf8");
@@ -160,9 +197,9 @@ export function readVaultState(): VaultState {
   }
 }
 
-export function writeVaultState(nextState: VaultState): VaultState {
-  ensureDirs();
-  const { stateFile } = getStoragePaths();
+export function writeVaultState(nextState: VaultState, userId?: string): VaultState {
+  ensureDirs(userId);
+  const { stateFile } = getStoragePaths(userId);
   const payload: VaultState = {
     ...nextState,
     updatedAt: new Date().toISOString(),
@@ -171,8 +208,13 @@ export function writeVaultState(nextState: VaultState): VaultState {
   return payload;
 }
 
-export function storeUploadedFile(buffer: Buffer, mimeType: string): string {
-  ensureDirs();
+export function vaultStateExists(userId?: string): boolean {
+  const { stateFile } = getStoragePaths(userId);
+  return fs.existsSync(/*turbopackIgnore: true*/ stateFile);
+}
+
+export function storeUploadedFile(buffer: Buffer, mimeType: string, userId?: string): string {
+  ensureDirs(userId);
   const extMap: Record<string, string> = {
     "application/pdf": ".pdf",
     "image/png": ".png",
@@ -181,19 +223,19 @@ export function storeUploadedFile(buffer: Buffer, mimeType: string): string {
   };
   const ext = extMap[mimeType] || ".bin";
   const key = `${Date.now().toString(36)}-${crypto.randomUUID()}${ext}`;
-  const dest = resolveSafeUploadPath(key);
-  fs.writeFileSync(dest, buffer);
+  const dest = resolveSafeUploadPath(key, userId);
+  fs.writeFileSync(/*turbopackIgnore: true*/ dest, buffer);
   return key;
 }
 
-export function readStoredFileBytes(storageKey: string): Buffer | null {
-  const fullPath = resolveSafeUploadPath(storageKey);
+export function readStoredFileBytes(storageKey: string, userId?: string): Buffer | null {
+  const fullPath = resolveSafeUploadPath(storageKey, userId);
   if (!fs.existsSync(/*turbopackIgnore: true*/ fullPath)) return null;
   return fs.readFileSync(/*turbopackIgnore: true*/ fullPath);
 }
 
-export function deleteStoredFile(storageKey: string): boolean {
-  const fullPath = resolveSafeUploadPath(storageKey);
+export function deleteStoredFile(storageKey: string, userId?: string): boolean {
+  const fullPath = resolveSafeUploadPath(storageKey, userId);
   if (fs.existsSync(/*turbopackIgnore: true*/ fullPath)) {
     fs.unlinkSync(/*turbopackIgnore: true*/ fullPath);
     return true;
@@ -201,8 +243,8 @@ export function deleteStoredFile(storageKey: string): boolean {
   return false;
 }
 
-export function resolveSafeBundlePath(bundleKey: string): string {
-  const { bundlesDir } = getStoragePaths();
+export function resolveSafeBundlePath(bundleKey: string, userId?: string): string {
+  const { bundlesDir } = getStoragePaths(userId);
   const safeName = path.basename(bundleKey);
   const fullPath = path.resolve(bundlesDir, safeName);
   if (!fullPath.startsWith(bundlesDir + path.sep)) {
@@ -211,24 +253,24 @@ export function resolveSafeBundlePath(bundleKey: string): string {
   return fullPath;
 }
 
-export function storeBundlePdfBytes(bytes: Uint8Array, prefix = "bundle"): string {
-  ensureDirs();
+export function storeBundlePdfBytes(bytes: Uint8Array, prefix = "bundle", userId?: string): string {
+  ensureDirs(userId);
   const key = `${prefix}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.pdf`;
-  const dest = resolveSafeBundlePath(key);
-  fs.writeFileSync(dest, Buffer.from(bytes));
+  const dest = resolveSafeBundlePath(key, userId);
+  fs.writeFileSync(/*turbopackIgnore: true*/ dest, Buffer.from(bytes));
   return key;
 }
 
-export function readBundlePdfBytes(bundleKey: string): Buffer | null {
+export function readBundlePdfBytes(bundleKey: string, userId?: string): Buffer | null {
   if (!bundleKey) return null;
-  const fullPath = resolveSafeBundlePath(bundleKey);
+  const fullPath = resolveSafeBundlePath(bundleKey, userId);
   if (!fs.existsSync(/*turbopackIgnore: true*/ fullPath)) return null;
   return fs.readFileSync(/*turbopackIgnore: true*/ fullPath);
 }
 
-export function deleteBundlePdf(bundleKey: string): boolean {
+export function deleteBundlePdf(bundleKey: string, userId?: string): boolean {
   if (!bundleKey) return false;
-  const fullPath = resolveSafeBundlePath(bundleKey);
+  const fullPath = resolveSafeBundlePath(bundleKey, userId);
   if (fs.existsSync(/*turbopackIgnore: true*/ fullPath)) {
     fs.unlinkSync(/*turbopackIgnore: true*/ fullPath);
     return true;

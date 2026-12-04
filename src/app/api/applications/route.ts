@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { readVaultState } from "@/lib/storage/repository";
 
 export async function GET() {
-  const state = readVaultState();
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
+  const state = readVaultState(session.uid);
   const smtpConfigured = Boolean(
     process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS
   );

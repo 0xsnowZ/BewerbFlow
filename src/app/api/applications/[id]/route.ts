@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { ApplicationStatusSchema } from "@/lib/schemas";
 import {
   deleteBundlePdf,
@@ -20,8 +21,10 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   const { id } = await context.params;
-  const state = readVaultState();
+  const state = readVaultState(session.uid);
   const app = state.applications.find((a) => a.id === id);
   if (!app) {
     return NextResponse.json({ error: "Application not found" }, { status: 404 });
@@ -29,7 +32,7 @@ export async function GET(
 
   const url = new URL(request.url);
   if (url.searchParams.get("download") === "pdf") {
-    const bytes = readBundlePdfBytes(app.bundleKey);
+    const bytes = readBundlePdfBytes(app.bundleKey, session.uid);
     if (!bytes) {
       return NextResponse.json({ error: "Compiled PDF bundle missing" }, { status: 404 });
     }
@@ -50,10 +53,12 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   try {
     const { id } = await context.params;
     const patch = PatchAppSchema.parse(await request.json());
-    const state = readVaultState();
+    const state = readVaultState(session.uid);
     const idx = state.applications.findIndex((a) => a.id === id);
     if (idx === -1) {
       return NextResponse.json({ error: "Application not found" }, { status: 404 });
@@ -66,7 +71,7 @@ export async function PATCH(
     };
     const nextApps = [...state.applications];
     nextApps[idx] = updated;
-    writeVaultState({ ...state, applications: nextApps });
+    writeVaultState({ ...state, applications: nextApps }, session.uid);
     return NextResponse.json({ application: updated });
   } catch (err) {
     return NextResponse.json(
@@ -80,16 +85,21 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   const { id } = await context.params;
-  const state = readVaultState();
+  const state = readVaultState(session.uid);
   const app = state.applications.find((a) => a.id === id);
   if (!app) {
     return NextResponse.json({ error: "Application not found" }, { status: 404 });
   }
-  deleteBundlePdf(app.bundleKey);
-  writeVaultState({
-    ...state,
-    applications: state.applications.filter((a) => a.id !== id),
-  });
+  deleteBundlePdf(app.bundleKey, session.uid);
+  writeVaultState(
+    {
+      ...state,
+      applications: state.applications.filter((a) => a.id !== id),
+    },
+    session.uid
+  );
   return NextResponse.json({ deleted: id });
 }

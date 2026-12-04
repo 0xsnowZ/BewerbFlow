@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { calculateStaggeredSchedule } from "@/lib/outreach/drip";
 import { dispatchApplicationEmail } from "@/lib/outreach/mailer";
 import { compileApplicationPdfBundle } from "@/lib/pdf/compiler";
@@ -31,13 +32,15 @@ const OutreachActionSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(request: Request) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   try {
     const body = OutreachActionSchema.parse(await request.json());
-    const state = readVaultState();
+    const state = readVaultState(session.uid);
 
     if (body.action === "togglePause") {
       const nextConfig = { ...state.dripConfig, paused: body.paused };
-      writeVaultState({ ...state, dripConfig: nextConfig });
+      writeVaultState({ ...state, dripConfig: nextConfig }, session.uid);
       return NextResponse.json({ dripConfig: nextConfig, applications: state.applications });
     }
 
@@ -71,7 +74,7 @@ export async function POST(request: Request) {
         };
       });
 
-      writeVaultState({ ...state, applications: nextApps, dripConfig: nextConfig });
+      writeVaultState({ ...state, applications: nextApps, dripConfig: nextConfig }, session.uid);
       return NextResponse.json({
         scheduledCount: toSchedule.length,
         dripConfig: nextConfig,
@@ -94,7 +97,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No queued or selected application ready to send" }, { status: 404 });
     }
 
-    let pdfBytes = readBundlePdfBytes(candidate.bundleKey);
+    let pdfBytes = readBundlePdfBytes(candidate.bundleKey, session.uid);
     let nextBundleKey = candidate.bundleKey;
     if (!pdfBytes) {
       const lead = state.leads.find((l) => l.id === candidate.leadId) || {
@@ -125,8 +128,9 @@ export async function POST(request: Request) {
           },
           sections: { deckblatt: true, anschreibe: true, lebenslauf: true, arbeitsproben: true },
         },
+        userId: session.uid,
       });
-      nextBundleKey = storeBundlePdfBytes(compiled.bytes, "app");
+      nextBundleKey = storeBundlePdfBytes(compiled.bytes, "app", session.uid);
       pdfBytes = Buffer.from(compiled.bytes);
     }
 
@@ -152,7 +156,7 @@ export async function POST(request: Request) {
         : a
     );
 
-    writeVaultState({ ...state, applications: nextApps });
+    writeVaultState({ ...state, applications: nextApps }, session.uid);
     return NextResponse.json({
       dispatchedId: candidate.id,
       deliveryMode: dispatchRes.deliveryMode,

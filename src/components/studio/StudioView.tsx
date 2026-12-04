@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -31,6 +32,7 @@ import { ApplicationDraft, CandidateProfile, TargetLead, VaultDocument } from "@
 const TAB_ORDER: PacketTabId[] = ["deckblatt", "anschreibe", "lebenslauf", "arbeitsproben"];
 
 export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketTabId }) {
+  const router = useRouter();
   const { lang, t, dir } = useLanguage();
   const st = t.studio;
   const isRtl = dir === "rtl";
@@ -71,7 +73,13 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
 
   useEffect(() => {
     fetch("/api/vault")
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (r.status === 401) {
+          router.replace("/login?from=/studio");
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      })
       .then((data) => {
         if (!data) return;
         if (data.profile) setProfile(data.profile);
@@ -82,7 +90,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
         }
       })
       .catch(() => {});
-  }, []);
+  }, [router]);
 
   const selectedLead = leads.find((l) => l.id === selectedLeadId) || leads[0];
   const fallbackDraft = buildTailoredLetter({

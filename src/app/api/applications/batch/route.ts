@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { generateGroundedDraft } from "@/lib/ai/writer";
 import { buildOutreachEmailCopy } from "@/lib/outreach/mailer";
 import { compileApplicationPdfBundle } from "@/lib/pdf/compiler";
@@ -28,9 +29,11 @@ const BatchRequestSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   try {
     const body = BatchRequestSchema.parse(await request.json());
-    const state = readVaultState();
+    const state = readVaultState(session.uid);
     const targetIds = body.leadIds && body.leadIds.length > 0 ? new Set(body.leadIds) : null;
     const selectedLeads = targetIds
       ? state.leads.filter((l) => targetIds.has(l.id))
@@ -64,9 +67,10 @@ export async function POST(request: Request) {
           },
           sections: body.sections,
         },
+        userId: session.uid,
       });
 
-      const bundleKey = storeBundlePdfBytes(compiled.bytes, "app");
+      const bundleKey = storeBundlePdfBytes(compiled.bytes, "app", session.uid);
       const mailCopy = buildOutreachEmailCopy(state.profile, {
         company: lead.company,
         salutation: draft.salutation,
@@ -78,7 +82,7 @@ export async function POST(request: Request) {
       const existingIdx = updatedApps.findIndex((a) => a.leadId === lead.id && a.status === "draft");
 
       if (existingIdx !== -1) {
-        deleteBundlePdf(updatedApps[existingIdx].bundleKey);
+        deleteBundlePdf(updatedApps[existingIdx].bundleKey, session.uid);
       }
 
       const record: ApplicationRecord = {
@@ -115,10 +119,13 @@ export async function POST(request: Request) {
       generatedNow.push(record);
     }
 
-    writeVaultState({
-      ...state,
-      applications: updatedApps,
-    });
+    writeVaultState(
+      {
+        ...state,
+        applications: updatedApps,
+      },
+      session.uid
+    );
 
     return NextResponse.json(
       {

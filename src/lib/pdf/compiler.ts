@@ -68,8 +68,8 @@ function drawLines(
   return y;
 }
 
-async function embedOptionalImage(doc: PDFDocument, storageKey: string, mimeType: string) {
-  const bytes = readStoredFileBytes(storageKey);
+async function embedOptionalImage(doc: PDFDocument, storageKey: string, mimeType: string, userId?: string) {
+  const bytes = readStoredFileBytes(storageKey, userId);
   if (!bytes) return null;
   if (mimeType === "image/png") return doc.embedPng(bytes).catch(() => null);
   if (mimeType === "image/jpeg") return doc.embedJpg(bytes).catch(() => null);
@@ -95,10 +95,12 @@ export async function compileApplicationPdfBundle({
   profile,
   documents,
   payload,
+  userId,
 }: {
   profile: CandidateProfile;
   documents: VaultDocument[];
   payload: PdfCompileRequest;
+  userId?: string;
 }): Promise<CompiledPdfResult> {
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(toWinAnsiSafe(`Bewerbung - ${profile.fullName} - ${payload.lead.company}`));
@@ -119,7 +121,7 @@ export async function compileApplicationPdfBundle({
 
   const portraitDoc = documents.find((d) => d.kind === "portrait");
   const embeddedPortrait = portraitDoc
-    ? await embedOptionalImage(pdfDoc, portraitDoc.storageKey, portraitDoc.mimeType)
+    ? await embedOptionalImage(pdfDoc, portraitDoc.storageKey, portraitDoc.mimeType, userId)
     : null;
 
   const includeIdsSet = payload.includeDocumentIds ? new Set(payload.includeDocumentIds) : null;
@@ -538,7 +540,7 @@ export async function compileApplicationPdfBundle({
         const row = Math.floor(i / cols);
         const bx = MARGIN_X + col * (boxW + 18);
         const by = A4_HEIGHT - 120 - (row + 1) * boxH - row * 42;
-        const img = await embedOptionalImage(pdfDoc, photo.storageKey, photo.mimeType);
+        const img = await embedOptionalImage(pdfDoc, photo.storageKey, photo.mimeType, userId);
         if (img) {
           const scaled = img.scaleToFit(boxW, boxH);
           page.drawImage(img, { x: bx, y: by + (boxH - scaled.height) / 2, width: scaled.width, height: scaled.height });
@@ -565,7 +567,7 @@ export async function compileApplicationPdfBundle({
   const mergedDocumentNames: string[] = [];
   const attachmentSizes: AttachmentSizeStat[] = [];
   for (const cert of activeCertificates) {
-    const fileBytes = readStoredFileBytes(cert.storageKey);
+    const fileBytes = readStoredFileBytes(cert.storageKey, userId);
     if (!fileBytes) continue;
 
     if (cert.mimeType === "application/pdf") {

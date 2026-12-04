@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { analyzeVaultDiagnostics, extractCertificateOcr } from "@/lib/ocr/extractor";
 import { DocumentKindSchema, VaultDocument } from "@/lib/schemas";
 import {
@@ -14,6 +15,8 @@ const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   try {
     const formData = await request.formData();
     const file = formData.get("file");
@@ -42,8 +45,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const storageKey = storeUploadedFile(buffer, verifiedMime);
-    const fullPath = resolveSafeUploadPath(storageKey);
+    const storageKey = storeUploadedFile(buffer, verifiedMime, session.uid);
+    const fullPath = resolveSafeUploadPath(storageKey, session.uid);
 
     const { inferredKind, facts } = await extractCertificateOcr(
       fullPath,
@@ -53,7 +56,7 @@ export async function POST(request: Request) {
       kindHint
     );
 
-    const state = readVaultState();
+    const state = readVaultState(session.uid);
     const newDoc: VaultDocument = {
       id: `doc-${crypto.randomUUID().slice(0, 8)}`,
       kind: inferredKind,
@@ -69,10 +72,13 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
-    const nextState = writeVaultState({
-      ...state,
-      documents: [...state.documents, newDoc],
-    });
+    const nextState = writeVaultState(
+      {
+        ...state,
+        documents: [...state.documents, newDoc],
+      },
+      session.uid
+    );
     const diagnostics = analyzeVaultDiagnostics(nextState.profile, nextState.documents);
 
     return NextResponse.json({ document: newDoc, diagnostics }, { status: 201 });

@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown, LogOut, UserCheck } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { useAuth } from "@/components/ui/AuthProvider";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { SUPPORTED_LANGS } from "@/lib/i18n/translations";
 
 interface NavbarProps {
-  activePath?: "/" | "/studio" | "/vault" | "/tracker" | "/design-system";
+  activePath?: "/" | "/studio" | "/vault" | "/tracker" | "/design-system" | "/login" | "/register";
 }
 
 export function Navbar({ activePath = "/" }: NavbarProps) {
   const { lang, setLang, t } = useLanguage();
+  const { user, loading, logout } = useAuth();
   const nav = t.nav;
 
   return (
@@ -118,6 +120,32 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
               );
             })}
           </div>
+          {!loading && user ? (
+            <div className="flex items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white/90 py-1 ps-2.5 pe-1.5 shadow-xs">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#bfd58f] text-[10.5px] font-bold text-[#0d0d10]">
+                {user.name.trim().slice(0, 1).toUpperCase() || <UserCheck className="h-3 w-3" />}
+              </span>
+              <span className="hidden max-w-[110px] truncate text-[12px] font-semibold text-[#0d0d10] sm:inline">
+                {user.name.split(" ")[0]}
+              </span>
+              <button
+                type="button"
+                onClick={() => logout()}
+                title={nav.signOut}
+                aria-label={nav.signOut}
+                className="cursor-pointer rounded-full p-1 text-[#5c5a54] transition hover:bg-[#efede8] hover:text-[#0d0d10]"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-full border border-[#dad6c9] bg-white/85 px-3.5 py-2 text-[12.5px] font-semibold text-[#0d0d10] no-underline transition hover:border-[#0d0d10]"
+            >
+              {nav.signIn}
+            </Link>
+          )}
           <Link
             href={activePath === "/studio" ? "/design-system" : "/studio"}
             className="obsidian-pill inline-flex items-center gap-1.5 px-5 py-2.5 text-[13.5px] font-medium no-underline md:px-6 md:py-3"

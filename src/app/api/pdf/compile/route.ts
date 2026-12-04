@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSessionUser, unauthorizedResponse } from "@/lib/auth/session";
 import { compileApplicationPdfBundle } from "@/lib/pdf/compiler";
 import { PdfCompileRequestSchema } from "@/lib/schemas";
 import { readVaultState } from "@/lib/storage/repository";
@@ -6,13 +7,16 @@ import { readVaultState } from "@/lib/storage/repository";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  const session = await getSessionUser();
+  if (!session) return unauthorizedResponse();
   try {
     const payload = PdfCompileRequestSchema.parse(await request.json());
-    const state = readVaultState();
+    const state = readVaultState(session.uid);
     const compiled = await compileApplicationPdfBundle({
       profile: state.profile,
       documents: state.documents,
       payload,
+      userId: session.uid,
     });
 
     const safeCompany = payload.lead.company

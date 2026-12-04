@@ -60,10 +60,28 @@ test("BewerbFlow - bespoke brand logo, favicon, OpenGraph card & vector assets e
     "public/brand/bewerbflow-wordmark.svg",
     "vercel.json",
     "src/app/api/health/route.ts",
+    "src/proxy.ts",
+    "src/lib/auth/crypto.ts",
+    "src/lib/auth/users.ts",
+    "src/lib/auth/session.ts",
+    "src/components/ui/AuthProvider.tsx",
+    "src/components/auth/AuthCard.tsx",
+    "src/app/login/page.tsx",
+    "src/app/register/page.tsx",
+    "src/app/api/auth/login/route.ts",
+    "src/app/api/auth/register/route.ts",
+    "src/app/api/auth/logout/route.ts",
+    "src/app/api/auth/me/route.ts",
+    "src/app/api/auth/google/route.ts",
+    "src/app/api/auth/google/callback/route.ts",
   ];
   for (const rel of brandFiles) {
     assert.ok(fs.existsSync(path.join(rootDir, rel)), `Missing brand asset: ${rel}`);
   }
+  const schemaSql = fs.readFileSync(path.join(rootDir, "src/db/schema.sql"), "utf8");
+  assert.ok(schemaSql.includes("password_hash"), "Users table must include password_hash");
+  assert.ok(schemaSql.includes("auth_provider"), "Users table must include auth_provider");
+  assert.ok(schemaSql.includes("user_sessions"), "Schema must include user_sessions");
   const markSvg = fs.readFileSync(path.join(rootDir, "public/brand/bewerbflow-mark.svg"), "utf8");
   assert.ok(markSvg.includes("<svg"), "Mark SVG must have <svg> root");
   assert.ok(markSvg.includes("#0d0d10"), "Mark SVG must use obsidian brand ink");

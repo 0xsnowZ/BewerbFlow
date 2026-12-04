@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowDown,
@@ -32,6 +33,7 @@ const KIND_KEYS: DocumentKind[] = [
 ];
 
 export function VaultView() {
+  const router = useRouter();
   const { t, dir } = useLanguage();
   const vt = t.vault;
   const isRtl = dir === "rtl";
@@ -58,6 +60,10 @@ export function VaultView() {
 
   const loadVault = async () => {
     const res = await fetch("/api/vault");
+    if (res.status === 401) {
+      router.replace("/login?from=/vault");
+      return;
+    }
     if (!res.ok) return;
     const data = await res.json();
     applyVaultData(data);
@@ -66,7 +72,13 @@ export function VaultView() {
   useEffect(() => {
     let active = true;
     fetch("/api/vault")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (res.status === 401) {
+          router.replace("/login?from=/vault");
+          return null;
+        }
+        return res.ok ? res.json() : null;
+      })
       .then((data) => {
         if (!active || !data) return;
         setProfile(data.profile);
@@ -78,7 +90,7 @@ export function VaultView() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [router]);
 
   const flashStatus = (msg: string) => {
     setStatusMsg(msg);
