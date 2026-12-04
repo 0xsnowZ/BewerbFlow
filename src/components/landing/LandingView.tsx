@@ -71,7 +71,7 @@ export function LandingView() {
                 aria-hidden="true"
                 title="German Cover Sheet & CV Preview"
               >
-                <span className="relative z-10 flex items-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-[11px] font-bold tracking-normal text-[#0d0d10] shadow-md md:px-4 md:py-2 md:text-[13px]">
+                <span className="relative z-10 flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-1.5 text-[11px] font-bold tracking-normal text-[#0d0d10] shadow-md md:px-4 md:py-2 md:text-[13px]">
                   <FileText className="h-3.5 w-3.5 text-[#5c7838] md:h-4 md:w-4" />
                   <span>{t.inlinePill}</span>
                 </span>
@@ -127,17 +127,17 @@ export function LandingView() {
             </div>
 
             <div className="mini-well w-full max-w-[320px] lg:max-w-[290px]">
-              <div className="mini-art-coral relative mb-3.5 flex h-[142px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-bold text-[#0d0d10]">
+              <div className="mini-art-stone relative mb-3.5 flex h-[142px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-[#0d0d10] shadow-xs">
                     {t.miniTag}
                   </span>
-                  <span className="rounded-full bg-[#0d0d10] px-2 py-0.5 text-[9.5px] font-semibold text-[#bfd58f]" dir="ltr">
+                  <span className="rounded-full bg-[#0d0d10] px-2.5 py-0.5 text-[9.5px] font-semibold text-[#bfd58f]" dir="ltr">
                     3,4 MB PDF
                   </span>
                 </div>
-                <div className="rounded-xl bg-white/90 p-2.5 shadow-sm backdrop-blur-xs">
-                  <div className="text-[10px] font-bold text-[#0d0d10]">{t.miniTitle}</div>
+                <div className="rounded-xl border border-black/5 bg-white/95 p-2.5 shadow-xs">
+                  <div className="text-[10.5px] font-bold text-[#0d0d10]">{t.miniTitle}</div>
                   <div className="mt-0.5 text-[9.5px] text-[#5c5a54]">{t.miniSub}</div>
                 </div>
               </div>
@@ -148,8 +148,8 @@ export function LandingView() {
           </div>
 
           {/* CENTER SHOWCASE */}
-          <div className="col-center order-first relative mt-5 lg:order-none lg:mt-0">
-            <div className="try-pill-wrap absolute -top-5 left-1/2 z-20 -translate-x-1/2">
+          <div className="col-center order-first relative lg:order-none">
+            <div className="try-pill-wrap mb-4 flex justify-center">
               <Link
                 href="/studio"
                 className="obsidian-pill inline-flex items-center gap-2 whitespace-nowrap px-6 py-3 text-[13.5px] font-medium no-underline shadow-xl sm:px-7 sm:py-3.5 sm:text-[14px]"
@@ -160,15 +160,9 @@ export function LandingView() {
             </div>
 
             <div
-              className="showcase-canvas flex min-h-[380px] flex-col justify-between p-4 pt-10 sm:min-h-[450px] md:min-h-[470px] md:p-7 md:pt-12"
+              className="showcase-canvas flex min-h-[380px] flex-col justify-between p-4 sm:min-h-[450px] md:min-h-[470px] md:p-7"
               id="bigImage"
             >
-              <div className="sphere sp-1" />
-              <div className="sphere sp-2" />
-              <div className="sphere sp-3" />
-              <div className="sphere sp-4" />
-              <div className="sphere sp-5" />
-
               {/* Interactive live target company + tab selector */}
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/88 p-2 shadow-sm backdrop-blur-md">
                 <div className="flex flex-wrap gap-1">
@@ -264,15 +258,31 @@ export function LandingView() {
               </p>
             </div>
 
-            <div className="mini-well self-start">
-              <div className="figurine-art-violet relative flex h-[138px] w-[114px] flex-col items-center justify-between overflow-hidden rounded-[60px] p-3 text-center">
-                <span className="rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-bold text-[#391b72]">
-                  {t.ocrVaultChip}
-                </span>
-                <ShieldCheck className="h-8 w-8 text-white drop-shadow-sm" />
-                <span className="rounded-full bg-[#0d0d10]/80 px-2.5 py-0.5 text-[9px] font-semibold text-[#bfd58f]" dir="ltr">
-                  telc B2 · Ready
-                </span>
+            <div className="mini-well w-full max-w-[320px] lg:max-w-[290px]">
+              <div className="flex flex-col justify-between rounded-[20px] bg-[#0d0d10] p-4 text-[#fafaf7] shadow-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-semibold text-[#fafaf7]">
+                    {t.ocrVaultChip}
+                  </span>
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#bfd58f]/20 text-[#bfd58f]">
+                    <ShieldCheck className="h-4 w-4" />
+                  </span>
+                </div>
+                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.06] p-2.5" dir="ltr">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-[#bfd58f]">telc Deutsch B2</span>
+                    <span className="rounded-full bg-[#bfd58f] px-2 py-0.5 text-[9px] font-bold text-[#0d0d10]">
+                      Ready
+                    </span>
+                  </div>
+                  <div className="mt-1 text-[10px] text-white/70">
+                    Timeline verified · Gap check OK
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-[13px] font-semibold tracking-[-0.01em] text-[#0d0d10]">
+                <span>{t.ocrVaultChip}</span>
+                <span className="text-[11px] font-bold text-[#5c7838]" dir="ltr">100%</span>
               </div>
             </div>
           </div>

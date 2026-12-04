@@ -119,17 +119,18 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: clamp(114px, 14vw, 220px);
-  height: clamp(58px, 7.4vw, 114px);
+  width: clamp(110px, 13.5vw, 208px);
+  height: clamp(48px, 6.8vw, 102px);
   border-radius: 999px;
   overflow: hidden;
   position: relative;
   vertical-align: middle;
-  box-shadow: 0 18px 30px -10px rgba(80, 60, 20, 0.35),
-    0 6px 12px -3px rgba(80, 60, 20, 0.18),
-    inset 0 2px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -3px 6px rgba(80, 40, 0, 0.18);
-  background: linear-gradient(135deg, #ffd66b 0%, #ffaa4b 35%, #e26a4d 72%, #4d9cc6 100%);
+  box-shadow: 0 18px 30px -10px rgba(13, 13, 16, 0.38),
+    0 6px 12px -3px rgba(13, 13, 16, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+  background: radial-gradient(circle at 80% 25%, rgba(191, 213, 143, 0.32), transparent 55%),
+    linear-gradient(135deg, #1b1b20 0%, #0d0d10 100%);
   will-change: transform;
 }
 
@@ -137,16 +138,8 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 70% 60%, rgba(78, 162, 200, 0.55), transparent 52%),
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), transparent 50%);
+  background: radial-gradient(circle at 20% 80%, rgba(92, 120, 56, 0.28), transparent 55%);
   pointer-events: none;
-  opacity: 0.55;
-}
-
-@media (min-width: 768px) {
-  .sphere {
-    opacity: 0.85;
-  }
 }
 
 .idea-pill {
@@ -194,100 +187,25 @@ body {
   box-shadow: var(--shadow-mini);
 }
 
-.mini-art-coral {
-  background: radial-gradient(ellipse at 30% 40%, #ffc97a 0%, transparent 55%),
-    radial-gradient(ellipse at 65% 65%, #e25c2c 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 80%, rgba(180, 40, 0, 0.3), transparent 50%),
-    linear-gradient(180deg, #f0e4d0, #c8b8a0);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -2px 4px rgba(60, 30, 10, 0.2);
-}
-
-.figurine-art-violet {
-  background: radial-gradient(ellipse at 30% 40%, #c9a6f4 0%, transparent 55%),
-    radial-gradient(ellipse at 65% 65%, #8053c6 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 80%, rgba(60, 30, 80, 0.38), transparent 52%),
-    linear-gradient(180deg, #e0cff0, #a88bc8);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -2px 4px rgba(60, 30, 10, 0.2);
+.mini-art-stone {
+  background: radial-gradient(circle at 88% 12%, rgba(191, 213, 143, 0.28), transparent 55%),
+    linear-gradient(160deg, #ede9df 0%, #dcd6c7 100%);
+  border: 1px solid rgba(20, 20, 22, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .showcase-canvas {
   border-radius: 28px;
-  background: radial-gradient(circle at 25% 30%, #a78bd9 0%, #8163c6 25%, transparent 50%),
-    radial-gradient(circle at 70% 25%, #ffe066 0%, #f2a03b 25%, transparent 50%),
-    radial-gradient(circle at 75% 75%, #f4d4a6 0%, #c9a576 25%, transparent 50%),
-    radial-gradient(circle at 25% 80%, #e83a4d 0%, #b72030 25%, transparent 50%),
-    radial-gradient(circle at 55% 50%, #b0dcec 0%, #7bafce 25%, transparent 50%),
-    radial-gradient(circle at 85% 50%, #f2c29a 0%, #d89668 25%, transparent 50%),
-    radial-gradient(circle at 15% 50%, #fff5dc 0%, #e0d4b0 25%, transparent 50%),
-    linear-gradient(160deg, #e8e0ce 0%, #c8b89e 100%);
-  box-shadow: 0 40px 70px -20px rgba(60, 40, 30, 0.45),
-    0 18px 32px -10px rgba(60, 40, 30, 0.25),
-    0 6px 12px -3px rgba(60, 40, 30, 0.15),
-    inset 0 2px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -4px 8px rgba(80, 40, 30, 0.2);
+  border: 1px solid rgba(20, 20, 22, 0.09);
+  background: radial-gradient(circle at 82% 14%, rgba(191, 213, 143, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 14% 86%, rgba(13, 13, 16, 0.08) 0%, transparent 52%),
+    linear-gradient(155deg, #e5e0d4 0%, #d4cebe 60%, #c7bfae 100%);
+  box-shadow: 0 34px 64px -22px rgba(24, 20, 12, 0.32),
+    0 14px 26px -10px rgba(24, 20, 12, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
   position: relative;
   overflow: hidden;
   will-change: transform;
-}
-
-.sphere {
-  position: absolute;
-  border-radius: 50%;
-  will-change: transform;
-  pointer-events: none;
-  opacity: 0.55;
-}
-
-@media (min-width: 768px) {
-  .sphere {
-    opacity: 0.85;
-  }
-}
-
-.sphere::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55) 0%, transparent 38%);
-}
-
-.sphere.sp-1 {
-  width: 17%;
-  aspect-ratio: 1;
-  left: 7%;
-  top: 10%;
-  background: radial-gradient(circle at 35% 30%, #c7a6f7, #8b5bd9 60%, #5e3da0);
-}
-.sphere.sp-2 {
-  width: 13%;
-  aspect-ratio: 1;
-  right: 9%;
-  top: 14%;
-  background: radial-gradient(circle at 35% 30%, #ffe078, #e0a82e 60%, #966d14);
-}
-.sphere.sp-3 {
-  width: 20%;
-  aspect-ratio: 1;
-  right: 4%;
-  bottom: 16%;
-  background: radial-gradient(circle at 35% 30%, #f8d6a6, #c99368 60%, #8a5f32);
-}
-.sphere.sp-4 {
-  width: 14%;
-  aspect-ratio: 1;
-  left: 6%;
-  bottom: 12%;
-  background: radial-gradient(circle at 35% 30%, #ff7565, #c82938 60%, #8a0e1e);
-}
-.sphere.sp-5 {
-  width: 11%;
-  aspect-ratio: 1;
-  left: 16%;
-  top: 46%;
-  background: radial-gradient(circle at 35% 30%, #b5e3f2, #6fa8c3 60%, #3d6f88);
 }
 
 .feat-icon {
@@ -361,12 +279,6 @@ body {
   opacity: 0.55;
 }
 
-@media (min-width: 768px) {
-  .sphere {
-    opacity: 0.85;
-  }
-}
-
 .cta-obsidian::after {
   content: "";
   position: absolute;
@@ -379,12 +291,6 @@ body {
   filter: blur(30px);
   pointer-events: none;
   opacity: 0.55;
-}
-
-@media (min-width: 768px) {
-  .sphere {
-    opacity: 0.85;
-  }
 }
 
 .cta-gradient-em {
