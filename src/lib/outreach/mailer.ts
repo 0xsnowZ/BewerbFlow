@@ -3,23 +3,35 @@ import { ApplicationRecord, CandidateProfile } from "@/lib/schemas";
 
 export function buildOutreachEmailCopy(
   profile: CandidateProfile,
-  lead: { company: string; salutation: string; jobTitle: string }
+  lead: { company: string; salutation: string; jobTitle: string; specialtyNote?: string }
 ): { subject: string; body: string } {
   const roleClean = lead.jobTitle.replace(/\s*\(m\/w\/d\)\s*/gi, "").trim();
-  const subject = `Bewerbung als ${roleClean} – ${profile.fullName}`;
+  const subject = `Bewerbung: ${roleClean} – ${profile.fullName}`;
+  const highlights = [
+    profile.vocationalDiploma ? `• Fachliche Vorbildung: ${profile.vocationalDiploma}` : "",
+    profile.activeContinuation ? `• Laufende Weiterbildung: ${profile.activeContinuation}` : "",
+    profile.internship ? `• Betriebspraxis: ${profile.internship}` : "",
+    profile.germanCert ? `• Deutschkenntnisse: ${profile.germanCert}` : "",
+    profile.drivingLicense ? `• Mobilität: Führerschein ${profile.drivingLicense}` : "",
+  ].filter(Boolean);
+
+  const hookLine = lead.specialtyNote
+    ? `Mit Blick auf den Schwerpunkt Ihres Teams (${lead.specialtyNote}) sende ich Ihnen heute meine vollständige Bewerbung um den Ausbildungsplatz als ${roleClean} bei ${lead.company}.`
+    : `anbei sende ich Ihnen meine vollständigen Bewerbungsunterlagen für die Ausbildung als ${roleClean} in Ihrem Betrieb ${lead.company}.`;
+
   const body = [
     lead.salutation || "Sehr geehrte Damen und Herren,",
     "",
-    `anbei sende ich Ihnen meine vollständigen Bewerbungsunterlagen um einen Ausbildungsplatz (${roleClean}) in Ihrem Unternehmen ${lead.company}.`,
+    hookLine,
     "",
-    "Im beigefügten PDF finden Sie mein Motivationsschreiben, meinen tabellarischen Lebenslauf, meine beglaubigten Nachweise sowie praktische Arbeitsproben.",
+    "Kurzüberblick meiner geprüften Nachweise:",
+    ...highlights.slice(0, 4),
     "",
-    `Über die Möglichkeit eines persönlichen oder digitalen Kennenlernens freue ich mich sehr.`,
+    "Im angehängten PDF finden Sie Deckblatt, DIN-5008-Motivationsschreiben, tabellarischen Lebenslauf, meine beglaubigten Zeugnisse sowie praktische Arbeitsproben. Über eine Einladung zu einem Gespräch oder Probearbeiten freue ich mich sehr.",
     "",
     "Mit freundlichen Grüßen",
     profile.fullName,
-    profile.phone,
-    profile.email,
+    `${profile.phone} | ${profile.email}`,
   ].join("\n");
 
   return { subject, body };

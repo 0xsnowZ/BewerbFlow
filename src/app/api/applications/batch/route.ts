@@ -71,6 +71,7 @@ export async function POST(request: Request) {
         company: lead.company,
         salutation: draft.salutation,
         jobTitle: lead.jobTitle,
+        specialtyNote: lead.specialtyNote,
       });
 
       const nowIso = new Date().toISOString();

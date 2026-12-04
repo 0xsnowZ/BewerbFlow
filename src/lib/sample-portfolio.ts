@@ -158,15 +158,16 @@ export const AUDIT_FIXES: AuditFixItem[] = [
 ];
 
 export function buildTailoredLetter(lead: TargetCompanyLead) {
+  const cleanRole = lead.jobTitle.replace(/\s*\(m\/w\/d\)\s*/i, "").trim();
   return {
-    subject: `Bewerbung um einen Ausbildungsplatz als ${lead.jobTitle.replace(/\s*\(m\/w\/d\)\s*/i, "")} zum Jahr 2027`,
+    subject: `Bewerbung um eine ${cleanRole.toLowerCase().includes("ausbildung") ? cleanRole : `Ausbildung als ${cleanRole}`} zum Start 2027`,
     salutation: lead.salutation,
     paragraphs: [
-      `mit großem Interesse verfolge ich den Schwerpunkt Ihres Unternehmens auf ${lead.specialtyNote}. Durch mein Qualifikationsdiplom im Bereich Kälte- und Klimatechnik (OFPPT, Praxisnote 37/60) sowie meine laufende Weiterbildung zum Techniker für gewerbliche Kältetechnik bringe ich ein starkes technisches Fundament mit, das ich ab 2027 gezielt bei ${lead.company} in ${lead.city} vertiefen möchte.`,
-      `Während meines Praktikums bei ERIS FROID in Casablanca habe ich aktiv bei der Montage, Inbetriebnahme, Wartung und Fehlersuche von Kälte- und Klimasystemen mitgewirkt. Diese praxisnahe Arbeit auf Baustellen und im Kundendienst hat mich darin bestärkt, meinen beruflichen Weg langfristig in der modernen Sanitär-, Heizungs- und Klimatechnik in Deutschland zu gestalten.`,
-      `Die sprachlichen Voraussetzungen für Berufsschule und Betrieb erfüllte ich durch das bestandene telc-Zertifikat Deutsch B2 (237 von 300 Punkten, volle Punktzahl im Lese- und Hörverstehen). Zuverlässigkeit, Teamgeist und ein sicherer Umgang mit Werkzeugen und Schaltplänen zeichnen meine Arbeitsweise aus.`,
+      `für ${lead.specialtyNote} bei ${lead.company} in ${lead.city} bringe ich genau die Mischung aus Kältetechnik-Vorbildung und Baustellenpraxis mit, die Ihr Team im Arbeitsalltag sofort entlastet. Mit meinem OFPPT-Qualifikationsdiplom im Bereich Kälte- und Klimatechnik (Praxisnote 37/60) sowie meiner laufenden Weiterbildung zum Techniker für gewerbliche Kältetechnik möchte ich meine Ausbildung 2027 gezielt in Ihrem Betrieb beginnen.`,
+      `Während meines Betriebspraktikums bei ERIS FROID in Casablanca habe ich aktiv bei der Montage, Inbetriebnahme, Wartung und Fehlersuche von Split- und Lüftungssystemen mitgearbeitet. Sauberes Arbeiten nach Schaltplan, verbindlicher Kundenservice und Teamgeist zeichnen meinen Arbeitsstil auf jeder Baustelle aus.`,
+      `Die sprachlichen Voraussetzungen für Berufsschule und Betrieb erfülle ich durch mein bestandenes telc-Zertifikat Deutsch B2 (237 von 300 Punkten, volle Punktzahl im Lese- und Hörverstehen). Ich bin ab Ausbildungsstart flexibel vor Ort in ${lead.city} einsatzbereit und besitze den Führerschein Klasse B.`,
     ],
     closing:
-      "Über die Möglichkeit, Sie und Ihr Team in einem persönlichen oder digitalen Vorstellungsgespräch zu überzeugen, freue ich mich sehr.",
+      "Über eine Einladung zu einem persönlichen oder digitalen Vorstellungsgespräch sowie auf Wunsch ein Probearbeiten freue ich mich sehr.",
   };
 }

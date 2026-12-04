@@ -1,10 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import * as XLSX from "xlsx";
 import { PDFDocument } from "pdf-lib";
 import { SUPPORTED_LANGS, TRANSLATIONS } from "@/lib/i18n/translations";
+import {
+  evaluateApplicationQuality,
+  parseStructuredCvData,
+} from "@/lib/bewerbung/quality";
 import {
   analyzeVaultDiagnostics,
   extractStructuredFactsFromText,
@@ -98,6 +103,8 @@ test("Phase 2 Runtime - German normalizer, salutation resolver & grounded draft 
 
   assert.equal(resolveGermanSalutation("Frau Lena Bergmann"), "Sehr geehrte Frau Bergmann,");
   assert.equal(resolveGermanSalutation("Herr Dr. Thomas Kroll"), "Sehr geehrter Herr Kroll,");
+  assert.equal(resolveGermanSalutation("Ansprechpartner: Lena Bergmann"), "Sehr geehrte Frau Bergmann,");
+  assert.equal(resolveGermanSalutation("Thomas Kroll"), "Sehr geehrter Herr Kroll,");
   assert.equal(resolveGermanSalutation(""), "Sehr geehrte Damen und Herren,");
 
   const state = buildDefaultVaultState();
@@ -110,6 +117,8 @@ test("Phase 2 Runtime - German normalizer, salutation resolver & grounded draft 
   assert.equal(draft.provider, "grounded-local");
   assert.equal(draft.salutation, "Sehr geehrte Frau Bergmann,");
   assert.ok(draft.paragraphs.join(" ").includes("Wärmepumpen-Inbetriebnahme"));
+  assert.doesNotMatch(draft.paragraphs[0], /mit großem Interesse/i);
+  assert.ok((draft.qualityScore || 0) >= 85, `Expected qualityScore >= 85, got ${draft.qualityScore}`);
   assert.equal(draft.hallucinationWarnings.length, 0);
 });
 
@@ -359,4 +368,42 @@ test("Vercel serverless readiness - resolveDataRoot falls back cleanly to tmpdir
     if (prevCustom === undefined) delete process.env.BEWERBFLOW_DATA_DIR;
     else process.env.BEWERBFLOW_DATA_DIR = prevCustom;
   }
+});
+
+test("Bewerbung Quality Upgrade - umlauts, 2-col CV, quality scoring & executive email", async () => {
+  const compilerSrc = fs.readFileSync(path.join(process.cwd(), "src/lib/pdf/compiler.ts"), "utf8");
+  assert.ok(compilerSrc.includes("Mit freundlichen Grüßen"), "PDF compiler must use real German umlaut Grüße");
+  assert.ok(compilerSrc.includes("Führerschein"), "PDF compiler must use real German umlaut Führerschein");
+  assert.ok(!compilerSrc.includes("Mit freundlichen Gruessen"), "Must not regress to ASCII Gruessen");
+  assert.ok(!compilerSrc.includes("Fuehrerschein"), "Must not regress to ASCII Fuehrerschein");
+
+  const state = buildDefaultVaultState();
+  const cv = parseStructuredCvData(state.profile, []);
+  assert.equal(cv.experienceRows.length, 1);
+  assert.ok(cv.educationRows.length >= 3);
+
+  const email = buildOutreachEmailCopy(state.profile, {
+    company: state.leads[0].company,
+    salutation: state.leads[0].salutation,
+    jobTitle: state.leads[0].jobTitle,
+    specialtyNote: state.leads[0].specialtyNote,
+  });
+  assert.ok(email.body.includes("• "), "Executive outreach copy should include qualification bullets");
+  assert.ok(email.body.includes(state.leads[0].specialtyNote));
+
+  const weakReport = evaluateApplicationQuality({
+    profile: state.profile,
+    lead: state.leads[0],
+    draft: {
+      subject: "Bewerbung",
+      salutation: "Sehr geehrte Damen und Herren,",
+      paragraphs: ["Mit großem Interesse bewerbe ich mich hiermit."],
+      closing: "Danke.",
+      grammarFixesApplied: [],
+      hallucinationWarnings: [],
+    },
+  });
+  assert.ok(weakReport.totalScore < 70, `Expected weak draft < 70, got ${weakReport.totalScore}`);
+  assert.equal(weakReport.checks.find((c) => c.id === "salutation")?.passed, false);
+  assert.equal(weakReport.checks.find((c) => c.id === "style-orthography")?.passed, false);
 });

@@ -5,6 +5,12 @@ import {
   PacketTabId,
   SAMPLE_CANDIDATE,
 } from "@/lib/sample-portfolio";
+import {
+  extractApplicantCity,
+  formatDin5008Date,
+  inferTargetYear,
+  parseStructuredCvData,
+} from "@/lib/bewerbung/quality";
 import { CandidateProfile, TargetLead, VaultDocument } from "@/lib/schemas";
 import { CheckCircle2, Mail, MapPin, Phone, ShieldCheck, Wrench } from "lucide-react";
 
@@ -59,6 +65,11 @@ export function Din5008PreviewSheet({
         ]
       : SAMPLE_CANDIDATE.attachments;
 
+  const targetYear = inferTargetYear(p.targetProfession, lead.jobTitle);
+  const dateStr = formatDin5008Date();
+  const applicantCity = extractApplicantCity(p.address);
+  const { experienceRows, educationRows } = parseStructuredCvData(p, documents);
+
   if (activeTab === "deckblatt") {
     return (
       <div
@@ -69,7 +80,7 @@ export function Din5008PreviewSheet({
         <div className="flex items-start justify-between border-b border-[#dad6c9] pb-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#bfd58f]/60 px-2.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#354b19]">
-              Bewerbungsmappe · 2027
+              Bewerbungsmappe · {targetYear}
             </span>
             <h2
               className={`mt-2.5 font-extrabold tracking-[-0.03em] text-[#0d0d10] ${
@@ -196,6 +207,11 @@ export function Din5008PreviewSheet({
 
           <div className="mt-4 flex items-start justify-between gap-4">
             <div className="text-[#2a2a2d]">
+              {!compact && (
+                <div className="mb-1 border-b border-[#dad6c9] pb-0.5 text-[8px] text-[#8a8780]">
+                  {p.fullName} · {p.address}
+                </div>
+              )}
               <div className="font-semibold text-[#0d0d10]">{lead.company}</div>
               {lead.contact && <div>{lead.contact}</div>}
               {lead.street && <div>{lead.street}</div>}
@@ -205,7 +221,10 @@ export function Din5008PreviewSheet({
                 </div>
               )}
             </div>
-            <div className="text-right text-[10px] text-[#5c5a54]">03.12.2026</div>
+            <div className="shrink-0 text-right text-[10px] text-[#5c5a54]">
+              <div>{applicantCity}, {dateStr}</div>
+              {!compact && <div className="mt-0.5 text-[8.5px] text-[#8a8780]">{p.phone}</div>}
+            </div>
           </div>
 
           <div className={`mt-5 font-bold text-[#0d0d10] ${compact ? "text-[9.5px]" : "text-[13px]"}`}>
@@ -251,55 +270,79 @@ export function Din5008PreviewSheet({
         }`}
       >
         <div className="space-y-3.5">
-          <div className="flex items-start justify-between border-b border-[#dad6c9] pb-3">
+          <div className="flex items-start justify-between gap-3 border-b border-[#dad6c9] pb-3">
             <div>
               <div className={`font-extrabold tracking-tight text-[#0d0d10] ${compact ? "text-[13px]" : "text-[22px]"}`}>
                 {p.fullName}
               </div>
               <div className="text-[10px] font-medium text-[#5c7838]">
-                Tabellarischer Lebenslauf · Geb. {p.birthDate || "—"}
+                Tabellarischer Lebenslauf · Geb. {p.birthDate || "—"} {p.nationality ? `· ${p.nationality}` : ""}
               </div>
               <div className="mt-1 text-[9.5px] text-[#5c5a54]">
-                {p.email} · {p.phone} · Führerschein {p.drivingLicense || "—"}
+                {p.address} · {p.email} · {p.phone} · Führerschein {p.drivingLicense || "—"}
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#bfd58f]/60 px-2.5 py-0.5 text-[8.5px] font-semibold text-[#354b19]">
-              <ShieldCheck className="h-3 w-3" /> OCR-Geprüft
-            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              {portraitDoc && !compact && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`/api/vault/documents/${portraitDoc.id}`}
+                  alt={p.fullName}
+                  className="h-14 w-11 rounded-lg border border-[#dad6c9] object-cover"
+                />
+              )}
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#bfd58f]/60 px-2.5 py-0.5 text-[8.5px] font-semibold text-[#354b19]">
+                <ShieldCheck className="h-3 w-3" /> OCR-Geprüft
+              </span>
+            </div>
           </div>
 
-          {p.internship && (
+          {experienceRows.length > 0 && (
             <div>
-              <h4 className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
-                Berufserfahrung
+              <h4 className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
+                Berufspraxis
               </h4>
-              <p className="font-medium text-[#0d0d10]">{p.internship}</p>
+              <div className="space-y-2">
+                {experienceRows.map((row, idx) => (
+                  <div key={idx} className={compact ? "space-y-0.5" : "grid grid-cols-[120px_1fr] gap-3"}>
+                    <div className="font-semibold text-[#5c7838]">{row.period}</div>
+                    <div>
+                      <div className="font-semibold text-[#0d0d10]">{row.title}</div>
+                      <div className="text-[#5c5a54]">
+                        {row.institution}
+                        {row.detail ? ` · ${row.detail}` : ""}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
           <div>
-            <h4 className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
+            <h4 className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
               Ausbildung &amp; Weiterbildung
             </h4>
             <div className="space-y-2 text-[#2a2a2d]">
-              {p.activeContinuation && (
-                <div>
-                  <span className="font-semibold text-[#0d0d10]">{p.activeContinuation}</span>
-                  {!showRawMistakes && (
-                    <span className="ml-1.5 rounded bg-[#bfd58f]/50 px-1.5 py-0.2 text-[8.5px] font-semibold text-[#354b19]">
-                      Synced
-                    </span>
-                  )}
+              {educationRows.map((row, idx) => (
+                <div key={idx} className={compact ? "space-y-0.5" : "grid grid-cols-[120px_1fr] gap-3"}>
+                  <div className="font-semibold text-[#5c5a54]">{row.period}</div>
+                  <div>
+                    <div className="font-semibold text-[#0d0d10]">
+                      {showRawMistakes && idx === 2 ? "Ausbildunzum Kältetechniker (ASSAKA, Agadirr)" : row.title}
+                      {row.badge && !showRawMistakes && (
+                        <span className="ml-1.5 rounded bg-[#bfd58f]/50 px-1.5 py-0.2 text-[8.5px] font-semibold text-[#354b19]">
+                          {row.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[#5c5a54]">
+                      {row.institution}
+                      {row.detail ? ` · ${row.detail}` : ""}
+                    </div>
+                  </div>
                 </div>
-              )}
-              {p.germanCert && <div className="font-semibold text-[#0d0d10]">{p.germanCert}</div>}
-              {p.vocationalDiploma && (
-                <div>
-                  <span className="font-semibold text-[#0d0d10]">
-                    {showRawMistakes ? "Ausbildunzum Kältetechniker (ASSAKA, Agadirr)" : p.vocationalDiploma}
-                  </span>
-                </div>
-              )}
+              ))}
             </div>
           </div>
 
@@ -324,8 +367,8 @@ export function Din5008PreviewSheet({
         </div>
 
         <div className="flex items-center justify-between border-t border-[#dad6c9] pt-2.5 text-[9px] text-[#8a8780]">
-          <span>Lückenlose Bildungsbiografie · Geprüfter Lebenslauf</span>
-          <span className="font-semibold text-[#5c7838]">Seite 1 / 1</span>
+          <span>{applicantCity}, {dateStr} · {p.fullName}</span>
+          <span className="font-semibold text-[#5c7838]">Lückenlos · Seite 1 / 1</span>
         </div>
       </div>
     );

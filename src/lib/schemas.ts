@@ -97,6 +97,7 @@ export const ApplicationDraftSchema = z.object({
   verifiedFactsUsed: z.array(z.string()).default([]),
   grammarFixesApplied: z.array(z.string()).default([]),
   hallucinationWarnings: z.array(z.string()).default([]),
+  qualityScore: z.number().int().min(0).max(100).optional(),
   provider: z.enum(["openai", "gemini", "grounded-local"]),
 });
 

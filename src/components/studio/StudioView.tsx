@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   CheckCircle2,
   Download,
   FileCheck2,
   FileSpreadsheet,
   FolderUp,
+  PencilLine,
   Printer,
   ShieldAlert,
   Sparkles,
@@ -16,6 +18,7 @@ import {
 import { Navbar } from "@/components/landing/Navbar";
 import { Din5008PreviewSheet } from "@/components/studio/Din5008PreviewSheet";
 import { useLanguage } from "@/components/ui/LanguageProvider";
+import { evaluateApplicationQuality } from "@/lib/bewerbung/quality";
 import {
   AUDIT_FIXES,
   buildTailoredLetter,
@@ -28,7 +31,7 @@ import { ApplicationDraft, CandidateProfile, TargetLead, VaultDocument } from "@
 const TAB_ORDER: PacketTabId[] = ["deckblatt", "anschreibe", "lebenslauf", "arbeitsproben"];
 
 export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketTabId }) {
-  const { t, dir } = useLanguage();
+  const { lang, t, dir } = useLanguage();
   const st = t.studio;
   const isRtl = dir === "rtl";
   const [activeTab, setActiveTab] = useState<PacketTabId>(initialTab);
@@ -48,6 +51,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
   });
 
   const [customFocus, setCustomFocus] = useState("");
+  const [editingLetter, setEditingLetter] = useState(false);
   const [draftsByLead, setDraftsByLead] = useState<Record<string, ApplicationDraft>>({});
   const [generating, setGenerating] = useState(false);
   const [compiling, setCompiling] = useState(false);
@@ -56,6 +60,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
     pages: number;
     sizeKb: number;
     underLimit: boolean;
+    breakdown: Array<{ name: string; sizeBytes: number; pageCount: number }>;
   } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -85,13 +90,31 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
     website: selectedLead.website || "",
     sourcePortal: selectedLead.sourcePortal || "AutoAzubi",
   });
-  const activeDraft = draftsByLead[selectedLead.id] || {
+  const activeDraft: ApplicationDraft = draftsByLead[selectedLead.id] || {
     ...fallbackDraft,
     verifiedFactsUsed: [],
     grammarFixesApplied: [],
     hallucinationWarnings: [],
     provider: "grounded-local" as const,
   };
+
+  const updateActiveDraft = (patch: Partial<ApplicationDraft>) => {
+    setDraftsByLead((prev) => ({
+      ...prev,
+      [selectedLead.id]: {
+        ...activeDraft,
+        ...patch,
+      },
+    }));
+  };
+
+  const qualityReport = evaluateApplicationQuality({
+    profile: profile || SAMPLE_CANDIDATE,
+    lead: selectedLead,
+    draft: activeDraft,
+    documents,
+    bundleSizeBytes: bundleReport ? bundleReport.sizeKb * 1024 : undefined,
+  });
 
   const handleImportLeads = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -161,7 +184,14 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
       const pages = Number(res.headers.get("X-BewerbFlow-Pages") || "0");
       const sizeBytes = Number(res.headers.get("X-BewerbFlow-Size-Bytes") || "0");
       const underLimit = res.headers.get("X-BewerbFlow-Under-Limit") !== "false";
-      setBundleReport({ pages, sizeKb: Math.round(sizeBytes / 1024), underLimit });
+      let breakdown: Array<{ name: string; sizeBytes: number; pageCount: number }> = [];
+      try {
+        const rawBk = res.headers.get("X-BewerbFlow-Breakdown");
+        if (rawBk) breakdown = JSON.parse(rawBk);
+      } catch {
+        breakdown = [];
+      }
+      setBundleReport({ pages, sizeKb: Math.round(sizeBytes / 1024), underLimit, breakdown });
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -327,9 +357,22 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
 
             {/* AI / Grounded Writer Control */}
             <div className="tactile-card p-5">
-              <div className={`mb-2 flex items-center gap-1.5 text-[11px] font-bold text-[#5c7838] ${isRtl ? "" : "uppercase tracking-[0.16em]"}`}>
-                <Wand2 className="h-3.5 w-3.5" />
-                <span>{st.writerTitle}</span>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div className={`flex items-center gap-1.5 text-[11px] font-bold text-[#5c7838] ${isRtl ? "" : "uppercase tracking-[0.16em]"}`}>
+                  <Wand2 className="h-3.5 w-3.5" />
+                  <span>{st.writerTitle}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingLetter((v) => !v);
+                    setActiveTab("anschreibe");
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#dad6c9] bg-[#f7f5f0] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#0d0d10] hover:border-[#0d0d10]"
+                >
+                  <PencilLine className="h-3 w-3" />
+                  <span>{editingLetter ? st.previewOnlyBtn : st.editLetterBtn}</span>
+                </button>
               </div>
               <textarea
                 rows={2}
@@ -347,6 +390,46 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                 <Sparkles className="h-3.5 w-3.5 text-[#bfd58f]" />
                 <span>{generating ? st.generatingBtn : st.generateBtn}</span>
               </button>
+
+              {editingLetter && (
+                <div className="mt-4 space-y-2.5 border-t border-[#dad6c9] pt-3" dir="ltr">
+                  <input
+                    type="text"
+                    value={activeDraft.subject}
+                    onChange={(e) => updateActiveDraft({ subject: e.target.value })}
+                    aria-label="Subject"
+                    className="w-full rounded-lg border border-[#dad6c9] bg-[#f7f5f0] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#0d0d10]"
+                  />
+                  <input
+                    type="text"
+                    value={activeDraft.salutation}
+                    onChange={(e) => updateActiveDraft({ salutation: e.target.value })}
+                    aria-label="Salutation"
+                    className="w-full rounded-lg border border-[#dad6c9] bg-[#f7f5f0] px-2.5 py-1.5 text-[11.5px] text-[#0d0d10]"
+                  />
+                  <textarea
+                    rows={6}
+                    value={activeDraft.paragraphs.join("\n\n")}
+                    onChange={(e) =>
+                      updateActiveDraft({
+                        paragraphs: e.target.value
+                          .split(/\n{2,}/)
+                          .map((p) => p.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    aria-label="Letter paragraphs"
+                    className="w-full rounded-lg border border-[#dad6c9] bg-[#f7f5f0] p-2.5 text-[11.5px] leading-relaxed text-[#0d0d10]"
+                  />
+                  <input
+                    type="text"
+                    value={activeDraft.closing}
+                    onChange={(e) => updateActiveDraft({ closing: e.target.value })}
+                    aria-label="Closing"
+                    className="w-full rounded-lg border border-[#dad6c9] bg-[#f7f5f0] px-2.5 py-1.5 text-[11.5px] text-[#0d0d10]"
+                  />
+                </div>
+              )}
             </div>
           </aside>
 
@@ -364,6 +447,54 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
 
           {/* RIGHT QUALITY & MERGE STATUS */}
           <aside className="no-print space-y-5">
+            {/* HR Quality Gate Card */}
+            <div className="tactile-card p-5">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className={`text-[12px] font-bold text-[#0d0d10] ${isRtl ? "" : "uppercase tracking-[0.14em]"}`}>
+                  {st.qualityScoreTitle}
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                    qualityReport.totalScore >= 85
+                      ? "bg-[#bfd58f] text-[#22320e]"
+                      : qualityReport.totalScore >= 70
+                      ? "bg-amber-200 text-amber-950"
+                      : "bg-red-200 text-red-900"
+                  }`}
+                  dir="ltr"
+                >
+                  {qualityReport.totalScore}/100 · {qualityReport.wordCount} {st.wordsSuffix}
+                </span>
+              </div>
+              <ul className="space-y-2 text-[11.5px]">
+                {qualityReport.checks.map((chk) => {
+                  const lbl = lang === "ar" ? chk.labelAr : lang === "de" ? chk.labelDe : chk.labelEn;
+                  return (
+                    <li key={chk.id} className="rounded-xl bg-[#f7f5f0] p-2">
+                      <div className="flex items-center justify-between gap-2 font-semibold text-[#0d0d10]">
+                        <span className="inline-flex items-center gap-1.5">
+                          {chk.passed ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5c7838]" />
+                          ) : (
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                          )}
+                          <span>{lbl}</span>
+                        </span>
+                        <span className="text-[10.5px] text-[#5c5a54]" dir="ltr">
+                          {chk.score}/{chk.maxScore}
+                        </span>
+                      </div>
+                      {!chk.passed && (
+                        <div className="mt-1 text-[10.5px] text-amber-900" dir="ltr">
+                          {chk.hint}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
             <div className="tactile-card p-5">
               <div className={`mb-3 flex items-center gap-2 text-[12px] font-bold text-[#5c7838] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
                 <Sparkles className="h-4 w-4" />
@@ -386,6 +517,22 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                   </li>
                 ))}
               </ul>
+
+              {bundleReport && bundleReport.breakdown.length > 0 && (
+                <div className="mt-3 border-t border-[#dad6c9] pt-2.5">
+                  <div className="mb-1.5 text-[10.5px] font-bold text-[#8a8780]">{st.attachmentBreakdown}</div>
+                  <div className="space-y-1 text-[11px] text-[#2a2a2d]" dir="ltr">
+                    {bundleReport.breakdown.map((b) => (
+                      <div key={b.name} className="flex justify-between gap-2">
+                        <span className="truncate">{b.name}</span>
+                        <span className="shrink-0 font-semibold">
+                          {(b.sizeBytes / 1024).toFixed(0)} KB ({b.pageCount}p)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {activeDraft.verifiedFactsUsed.length > 0 && (

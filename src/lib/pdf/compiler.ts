@@ -1,5 +1,11 @@
 import { PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from "pdf-lib";
 import {
+  extractApplicantCity,
+  formatDin5008Date,
+  inferTargetYear,
+  parseStructuredCvData,
+} from "@/lib/bewerbung/quality";
+import {
   CandidateProfile,
   PdfCompileRequest,
   VaultDocument,
@@ -70,12 +76,19 @@ async function embedOptionalImage(doc: PDFDocument, storageKey: string, mimeType
   return null;
 }
 
+export interface AttachmentSizeStat {
+  name: string;
+  sizeBytes: number;
+  pageCount: number;
+}
+
 export interface CompiledPdfResult {
   bytes: Uint8Array;
   pageCount: number;
   sizeBytes: number;
   underEmailLimit: boolean;
   mergedDocumentNames: string[];
+  attachmentSizes: AttachmentSizeStat[];
 }
 
 export async function compileApplicationPdfBundle({
@@ -120,12 +133,16 @@ export async function compileApplicationPdfBundle({
     (d) => d.kind === "work_photo" && (includeIdsSet ? includeIdsSet.has(d.id) : d.includeInBundle)
   );
 
+  const targetYear = inferTargetYear(profile.targetProfession, payload.lead.jobTitle);
+  const dateStr = formatDin5008Date();
+  const applicantCity = extractApplicantCity(profile.address);
+
   // 1. DECKBLATT
   if (payload.sections.deckblatt) {
     const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
     page.drawRectangle({ x: 0, y: A4_HEIGHT - 190, width: A4_WIDTH, height: 190, color: paper });
-    page.drawRectangle({ x: MARGIN_X, y: A4_HEIGHT - 54, width: 118, height: 20, color: sage });
-    page.drawText("BEWERBUNGSMAPPE 2027", {
+    page.drawRectangle({ x: MARGIN_X, y: A4_HEIGHT - 54, width: 132, height: 20, color: sage });
+    page.drawText(toWinAnsiSafe(`BEWERBUNGSMAPPE ${targetYear}`), {
       x: MARGIN_X + 9,
       y: A4_HEIGHT - 47,
       size: 8.5,
@@ -223,7 +240,7 @@ export async function compileApplicationPdfBundle({
     page.drawText("KONTAKT", { x: col2X, y: 215, size: 9, font: fontBold, color: mute });
     drawLines(
       page,
-      [profile.address, profile.phone, profile.email, profile.drivingLicense ? `Fuehrerschein ${profile.drivingLicense}` : ""]
+      [profile.address, profile.phone, profile.email, profile.drivingLicense ? `Führerschein ${profile.drivingLicense}` : ""]
         .filter(Boolean)
         .map(toWinAnsiSafe),
       col2X,
@@ -235,51 +252,82 @@ export async function compileApplicationPdfBundle({
     );
   }
 
-  // 2. DIN 5008 MOTIVATIONSSCHREIBEN
+  // 2. DIN 5008 FORM B MOTIVATIONSSCHREIBEN
   if (payload.sections.anschreibe) {
     const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+
+    // Subtle DIN 5008 Form B fold marks (105 mm / 210 mm) & punch mark (148.5 mm)
+    for (const mmFromTop of [105, 210]) {
+      const yMark = A4_HEIGHT - mmFromTop * 2.83465;
+      page.drawLine({ start: { x: 10, y: yMark }, end: { x: 22, y: yMark }, thickness: 0.5, color: lineColor });
+    }
+    const yPunch = A4_HEIGHT - 148.5 * 2.83465;
+    page.drawLine({ start: { x: 8, y: yPunch }, end: { x: 26, y: yPunch }, thickness: 0.7, color: mute });
+
     // Sender block top
     page.drawText(toWinAnsiSafe(profile.fullName), {
       x: MARGIN_X,
-      y: A4_HEIGHT - 56,
+      y: A4_HEIGHT - 52,
       size: 14,
       font: fontBold,
       color: ink,
     });
     page.drawText(
       toWinAnsiSafe(`${profile.address}  |  ${profile.phone}  |  ${profile.email}`),
-      { x: MARGIN_X, y: A4_HEIGHT - 74, size: 9, font: fontRegular, color: mute }
+      { x: MARGIN_X, y: A4_HEIGHT - 70, size: 8.5, font: fontRegular, color: mute }
     );
     page.drawLine({
-      start: { x: MARGIN_X, y: A4_HEIGHT - 84 },
-      end: { x: A4_WIDTH - MARGIN_X, y: A4_HEIGHT - 84 },
-      thickness: 1,
+      start: { x: MARGIN_X, y: A4_HEIGHT - 80 },
+      end: { x: A4_WIDTH - MARGIN_X, y: A4_HEIGHT - 80 },
+      thickness: 0.9,
       color: lineColor,
     });
 
-    // Recipient DIN 5008 zone + Date
-    const recY = A4_HEIGHT - 120;
+    // DIN 5008 Ruecksendeangabe + Recipient block
+    const recTopY = A4_HEIGHT - 114;
+    page.drawText(toWinAnsiSafe(`${profile.fullName} · ${profile.address}`), {
+      x: MARGIN_X,
+      y: recTopY,
+      size: 7.5,
+      font: fontRegular,
+      color: mute,
+    });
+    page.drawLine({
+      start: { x: MARGIN_X, y: recTopY - 4 },
+      end: { x: MARGIN_X + 215, y: recTopY - 4 },
+      thickness: 0.5,
+      color: lineColor,
+    });
+
     const recLines = [
       payload.lead.company,
       payload.lead.contact || "",
       payload.lead.street || "",
       `${payload.lead.plz} ${payload.lead.city}`.trim(),
     ].filter(Boolean);
-    drawLines(page, recLines.map(toWinAnsiSafe), MARGIN_X, recY, fontRegular, 10.5, 15, softInk);
+    drawLines(page, recLines.map(toWinAnsiSafe), MARGIN_X, recTopY - 18, fontRegular, 10, 14.5, softInk);
 
-    const dateStr = new Date().toLocaleDateString("de-DE");
-    page.drawText(toWinAnsiSafe(`Datum: ${dateStr}`), {
-      x: A4_WIDTH - MARGIN_X - 110,
-      y: recY,
-      size: 10,
-      font: fontRegular,
-      color: mute,
-    });
+    // DIN 5008 Top-Right Info Block
+    const infoX = A4_WIDTH - MARGIN_X - 155;
+    drawLines(
+      page,
+      [
+        toWinAnsiSafe(`${applicantCity}, ${dateStr}`),
+        toWinAnsiSafe(`Tel.: ${profile.phone}`),
+        toWinAnsiSafe(profile.email),
+      ],
+      infoX,
+      recTopY - 6,
+      fontRegular,
+      9,
+      14,
+      mute
+    );
 
     // Subject (Betreff)
-    let cursorY = A4_HEIGHT - 220;
-    const subjLines = wrapLines(fontBold, payload.draft.subject, 12, A4_WIDTH - MARGIN_X * 2);
-    cursorY = drawLines(page, subjLines, MARGIN_X, cursorY, fontBold, 12, 16, ink);
+    let cursorY = A4_HEIGHT - 224;
+    const subjLines = wrapLines(fontBold, payload.draft.subject, 11.5, A4_WIDTH - MARGIN_X * 2);
+    cursorY = drawLines(page, subjLines, MARGIN_X, cursorY, fontBold, 11.5, 16, ink);
 
     cursorY -= 16;
     page.drawText(toWinAnsiSafe(payload.draft.salutation), {
@@ -292,17 +340,23 @@ export async function compileApplicationPdfBundle({
     cursorY -= 20;
 
     for (const para of payload.draft.paragraphs) {
-      const wrapped = wrapLines(fontRegular, para, 10.5, A4_WIDTH - MARGIN_X * 2);
-      cursorY = drawLines(page, wrapped, MARGIN_X, cursorY, fontRegular, 10.5, 15.5, softInk);
-      cursorY -= 10;
+      const wrapped = wrapLines(fontRegular, para, 10.2, A4_WIDTH - MARGIN_X * 2);
+      cursorY = drawLines(page, wrapped, MARGIN_X, cursorY, fontRegular, 10.2, 15, softInk);
+      cursorY -= 9;
     }
 
-    const closeLines = wrapLines(fontRegular, payload.draft.closing, 10.5, A4_WIDTH - MARGIN_X * 2);
-    cursorY = drawLines(page, closeLines, MARGIN_X, cursorY, fontRegular, 10.5, 15.5, softInk);
+    const closeLines = wrapLines(fontRegular, payload.draft.closing, 10.2, A4_WIDTH - MARGIN_X * 2);
+    cursorY = drawLines(page, closeLines, MARGIN_X, cursorY, fontRegular, 10.2, 15, softInk);
 
-    cursorY -= 18;
-    page.drawText("Mit freundlichen Gruessen", { x: MARGIN_X, y: cursorY, size: 10.5, font: fontRegular, color: softInk });
-    cursorY -= 24;
+    cursorY -= 16;
+    page.drawText(toWinAnsiSafe("Mit freundlichen Grüßen"), {
+      x: MARGIN_X,
+      y: cursorY,
+      size: 10.5,
+      font: fontRegular,
+      color: softInk,
+    });
+    cursorY -= 22;
     page.drawText(toWinAnsiSafe(profile.fullName), {
       x: MARGIN_X,
       y: cursorY,
@@ -310,14 +364,32 @@ export async function compileApplicationPdfBundle({
       font: fontItalic,
       color: ink,
     });
+
+    // DIN 5008 Anlagenvermerk footer
+    const anlagenSummary = [
+      payload.sections.lebenslauf ? "Lebenslauf" : "",
+      activeCertificates.length > 0 ? `${activeCertificates.length} Nachweise` : "Zeugnisse",
+      payload.sections.arbeitsproben ? "Arbeitsproben" : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    page.drawText(toWinAnsiSafe(`Anlagen: ${anlagenSummary}`), {
+      x: MARGIN_X,
+      y: 44,
+      size: 8.5,
+      font: fontBold,
+      color: mute,
+    });
   }
 
-  // 3. LEBENSLAUF
+  // 3. TABELLARISCHER 2-SPALTEN LEBENSLAUF
   if (payload.sections.lebenslauf) {
     const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
+    const { experienceRows, educationRows } = parseStructuredCvData(profile, documents);
+
     page.drawText(toWinAnsiSafe(profile.fullName), {
       x: MARGIN_X,
-      y: A4_HEIGHT - 60,
+      y: A4_HEIGHT - 56,
       size: 20,
       font: fontBold,
       color: ink,
@@ -326,61 +398,116 @@ export async function compileApplicationPdfBundle({
       toWinAnsiSafe(
         `Tabellarischer Lebenslauf  |  Geb. ${profile.birthDate || "-"}  |  ${profile.nationality || ""}`
       ),
-      { x: MARGIN_X, y: A4_HEIGHT - 80, size: 9.5, font: fontBold, color: sageDark }
+      { x: MARGIN_X, y: A4_HEIGHT - 76, size: 9.5, font: fontBold, color: sageDark }
     );
+    page.drawText(
+      toWinAnsiSafe(
+        `${profile.address}  ·  ${profile.phone}  ·  ${profile.email}${profile.drivingLicense ? `  ·  Führerschein ${profile.drivingLicense}` : ""}`
+      ),
+      { x: MARGIN_X, y: A4_HEIGHT - 92, size: 8.5, font: fontRegular, color: mute }
+    );
+
+    if (embeddedPortrait) {
+      const dims = embeddedPortrait.scaleToFit(62, 78);
+      page.drawImage(embeddedPortrait, {
+        x: A4_WIDTH - MARGIN_X - dims.width,
+        y: A4_HEIGHT - 96,
+        width: dims.width,
+        height: dims.height,
+      });
+    }
+
     page.drawLine({
-      start: { x: MARGIN_X, y: A4_HEIGHT - 94 },
-      end: { x: A4_WIDTH - MARGIN_X, y: A4_HEIGHT - 94 },
+      start: { x: MARGIN_X, y: A4_HEIGHT - 108 },
+      end: { x: A4_WIDTH - MARGIN_X, y: A4_HEIGHT - 108 },
       thickness: 1,
       color: lineColor,
     });
 
-    let y = A4_HEIGHT - 122;
+    let y = A4_HEIGHT - 134;
+    const colDateW = 122;
+    const colBodyX = MARGIN_X + colDateW + 14;
+    const colBodyW = A4_WIDTH - MARGIN_X - colBodyX;
+
     const drawSectionHeader = (title: string) => {
-      page.drawText(title.toUpperCase(), { x: MARGIN_X, y, size: 9.5, font: fontBold, color: mute });
-      y -= 16;
+      page.drawText(toWinAnsiSafe(title.toUpperCase()), { x: MARGIN_X, y, size: 9, font: fontBold, color: sageDark });
+      page.drawLine({
+        start: { x: MARGIN_X + 130, y: y + 3 },
+        end: { x: A4_WIDTH - MARGIN_X, y: y + 3 },
+        thickness: 0.6,
+        color: lineColor,
+      });
+      y -= 18;
     };
 
-    drawSectionHeader("Berufserfahrung");
-    if (profile.internship) {
-      const lines = wrapLines(fontRegular, profile.internship, 10.5, A4_WIDTH - MARGIN_X * 2);
-      y = drawLines(page, lines, MARGIN_X, y, fontRegular, 10.5, 15, softInk);
-      y -= 14;
+    const drawTabularRow = (period: string, title: string, detail?: string) => {
+      if (y < 95) return;
+      const periodLines = wrapLines(fontBold, period, 9, colDateW);
+      drawLines(page, periodLines, MARGIN_X, y, fontBold, 9, 13, mute);
+
+      const titleLines = wrapLines(fontBold, title, 10, colBodyW);
+      let nextY = drawLines(page, titleLines, colBodyX, y, fontBold, 10, 14, ink);
+      if (detail) {
+        const detailLines = wrapLines(fontRegular, detail, 9.5, colBodyW);
+        nextY = drawLines(page, detailLines, colBodyX, nextY, fontRegular, 9.5, 13.5, softInk);
+      }
+      y = Math.min(nextY, y - periodLines.length * 13) - 8;
+    };
+
+    if (experienceRows.length > 0) {
+      drawSectionHeader("Berufspraxis");
+      for (const row of experienceRows) {
+        drawTabularRow(row.period, `${row.title} (${row.institution})`, row.detail);
+      }
+      y -= 8;
     }
 
-    drawSectionHeader("Ausbildung & Weiterbildung");
-    const eduItems = [
-      profile.activeContinuation,
-      profile.germanCert,
-      profile.vocationalDiploma,
-      ...activeCertificates
-        .filter((d) => d.ocr?.credentialTitle)
-        .map((d) => `${d.ocr?.credentialTitle}${d.ocr?.institution ? ` (${d.ocr.institution})` : ""}`),
-    ].filter(Boolean);
-
-    for (const item of Array.from(new Set(eduItems))) {
-      const lines = wrapLines(fontRegular, `- ${item}`, 10.5, A4_WIDTH - MARGIN_X * 2);
-      y = drawLines(page, lines, MARGIN_X, y, fontRegular, 10.5, 15, softInk);
-      y -= 6;
+    if (educationRows.length > 0) {
+      drawSectionHeader("Bildung & Zertifikate");
+      for (const row of educationRows) {
+        drawTabularRow(row.period, row.title, [row.institution, row.detail].filter(Boolean).join(" · "));
+      }
+      y -= 8;
     }
-    y -= 10;
 
-    drawSectionHeader("Kompetenzen & Qualifikationen");
+    drawSectionHeader("Kompetenzen");
     if (profile.skills.length > 0) {
-      const lines = wrapLines(fontRegular, profile.skills.join("  |  "), 10.5, A4_WIDTH - MARGIN_X * 2);
-      y = drawLines(page, lines, MARGIN_X, y, fontRegular, 10.5, 15, softInk);
-      y -= 12;
+      drawTabularRow("Fachkompetenz", profile.skills.join("  ·  "));
+      y -= 4;
     }
 
-    drawSectionHeader("Sprachkenntnisse");
-    const langText = profile.languages.map((l) => `${l.name}: ${l.level}`).join("   |   ");
-    y = drawLines(page, wrapLines(fontRegular, langText, 10.5, A4_WIDTH - MARGIN_X * 2), MARGIN_X, y, fontRegular, 10.5, 15, softInk);
+    drawSectionHeader("Sprachen & Mobilität");
+    const langText = profile.languages.map((l) => `${l.name}: ${l.level}`).join("  ·  ");
+    drawTabularRow("Sprachkenntnisse", langText, profile.drivingLicense ? `Führerschein ${profile.drivingLicense}` : undefined);
 
-    if (profile.drivingLicense) {
-      y -= 12;
-      drawSectionHeader("Fuehrerschein");
-      drawLines(page, [toWinAnsiSafe(`Fuehrerschein ${profile.drivingLicense}`)], MARGIN_X, y, fontRegular, 10.5, 15, softInk);
-    }
+    // Ort, Datum + Signature Footer
+    page.drawLine({
+      start: { x: MARGIN_X, y: 66 },
+      end: { x: A4_WIDTH - MARGIN_X, y: 66 },
+      thickness: 0.7,
+      color: lineColor,
+    });
+    page.drawText(toWinAnsiSafe(`${applicantCity}, ${dateStr}`), {
+      x: MARGIN_X,
+      y: 44,
+      size: 9,
+      font: fontRegular,
+      color: mute,
+    });
+    page.drawText(toWinAnsiSafe(profile.fullName), {
+      x: MARGIN_X + 180,
+      y: 44,
+      size: 11,
+      font: fontItalic,
+      color: ink,
+    });
+    page.drawText("Seite 1 / 1", {
+      x: A4_WIDTH - MARGIN_X - 48,
+      y: 44,
+      size: 8.5,
+      font: fontBold,
+      color: sageDark,
+    });
   }
 
   // 4. ARBEITSPROBEN
@@ -426,16 +553,17 @@ export async function compileApplicationPdfBundle({
       }
     } else {
       const defaults = [
-        "1. Rohbau-Lueftungskanal Montage: Verlegung isolierter Flexrohre & Deckendurchfuehrung (PSA).",
-        "2. Split-Klimageraet Aussenmontage: Fassadenbefestigung & Kaeltemittelleitungen.",
-        "3. Flachdach-Lueftungsaggregat: Verzinkter Kanalbogen & wetterfeste Dachabdichtung.",
-      ];
+        "1. Rohbau-Lüftungskanal Montage: Verlegung isolierter Flexrohre & Deckendurchführung (PSA).",
+        "2. Split-Klimagerät Außenmontage: Fassadenbefestigung & Kältemittelleitungen.",
+        "3. Flachdach-Lüftungsaggregat: Verzinkter Kanalbogen & wetterfeste Dachabdichtung.",
+      ].map(toWinAnsiSafe);
       drawLines(page, defaults, MARGIN_X, A4_HEIGHT - 124, fontRegular, 10.5, 22, softInk);
     }
   }
 
   // 5. MERGED UPLOADED CERTIFICATES / PDFS
   const mergedDocumentNames: string[] = [];
+  const attachmentSizes: AttachmentSizeStat[] = [];
   for (const cert of activeCertificates) {
     const fileBytes = readStoredFileBytes(cert.storageKey);
     if (!fileBytes) continue;
@@ -446,6 +574,11 @@ export async function compileApplicationPdfBundle({
         const copied = await pdfDoc.copyPages(srcDoc, srcDoc.getPageIndices());
         for (const p of copied) pdfDoc.addPage(p);
         mergedDocumentNames.push(cert.originalName);
+        attachmentSizes.push({
+          name: cert.originalName,
+          sizeBytes: fileBytes.byteLength,
+          pageCount: copied.length,
+        });
       } catch {
         // Skip corrupt PDFs gracefully rather than crashing full bundle
       }
@@ -471,6 +604,11 @@ export async function compileApplicationPdfBundle({
           color: mute,
         });
         mergedDocumentNames.push(cert.originalName);
+        attachmentSizes.push({
+          name: cert.originalName,
+          sizeBytes: fileBytes.byteLength,
+          pageCount: 1,
+        });
       }
     }
   }
@@ -482,5 +620,6 @@ export async function compileApplicationPdfBundle({
     sizeBytes: savedBytes.byteLength,
     underEmailLimit: savedBytes.byteLength <= MAX_EMAIL_BYTES,
     mergedDocumentNames,
+    attachmentSizes,
   };
 }

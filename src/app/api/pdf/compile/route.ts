@@ -31,6 +31,7 @@ export async function POST(request: Request) {
         "X-BewerbFlow-Pages": String(compiled.pageCount),
         "X-BewerbFlow-Size-Bytes": String(compiled.sizeBytes),
         "X-BewerbFlow-Under-Limit": String(compiled.underEmailLimit),
+        "X-BewerbFlow-Breakdown": JSON.stringify(compiled.attachmentSizes),
       },
     });
   } catch (err) {
