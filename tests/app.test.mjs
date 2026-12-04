@@ -58,6 +58,8 @@ test("BewerbFlow - bespoke brand logo, favicon, OpenGraph card & vector assets e
     "src/components/ui/BrandLogo.tsx",
     "public/brand/bewerbflow-mark.svg",
     "public/brand/bewerbflow-wordmark.svg",
+    "vercel.json",
+    "src/app/api/health/route.ts",
   ];
   for (const rel of brandFiles) {
     assert.ok(fs.existsSync(path.join(rootDir, rel)), `Missing brand asset: ${rel}`);

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import os from "node:os";
 import path from "node:path";
 import * as XLSX from "xlsx";
 import { PDFDocument } from "pdf-lib";
@@ -26,7 +27,9 @@ import {
   deleteBundlePdf,
   deleteStoredFile,
   detectAllowedMimeFromBytes,
+  isServerlessRuntime,
   readBundlePdfBytes,
+  resolveDataRoot,
   resolveSafeUploadPath,
   storeBundlePdfBytes,
   storeUploadedFile,
@@ -336,5 +339,24 @@ test("i18n - complete key parity across en, de, ar and Arabic script coverage", 
   for (const ns of ["nav", "landing", "vault", "studio", "tracker", "designSystem"] as const) {
     const serialized = JSON.stringify(TRANSLATIONS.ar[ns]);
     assert.match(serialized, /[\u0600-\u06FF]/, `Missing Arabic script in ar.${ns}`);
+  }
+});
+
+test("Vercel serverless readiness - resolveDataRoot falls back cleanly to tmpdir under VERCEL=1", () => {
+  const prevVercel = process.env.VERCEL;
+  const prevCustom = process.env.BEWERBFLOW_DATA_DIR;
+  try {
+    delete process.env.BEWERBFLOW_DATA_DIR;
+    process.env.VERCEL = "1";
+    assert.equal(isServerlessRuntime(), true);
+    assert.equal(resolveDataRoot(), path.join(os.tmpdir(), "bewerbflow-data"));
+
+    process.env.BEWERBFLOW_DATA_DIR = "/tmp/custom-bewerbflow";
+    assert.equal(resolveDataRoot(), "/tmp/custom-bewerbflow");
+  } finally {
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
+    if (prevCustom === undefined) delete process.env.BEWERBFLOW_DATA_DIR;
+    else process.env.BEWERBFLOW_DATA_DIR = prevCustom;
   }
 });

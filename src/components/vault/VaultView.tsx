@@ -125,7 +125,12 @@ export function VaultView() {
         fd.append("kind", uploadKind);
         if (uploadCaption) fd.append("caption", uploadCaption);
         const res = await fetch("/api/vault/upload", { method: "POST", body: fd });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({
+          error:
+            res.status === 413
+              ? "File exceeds 4.5 MB Vercel request limit"
+              : res.statusText || "Upload error",
+        }));
         if (!res.ok) {
           flashStatus(`${file.name}: ${data.error}`);
         } else {

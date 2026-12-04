@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import {
@@ -21,14 +22,51 @@ export interface VaultState {
   updatedAt: string;
 }
 
-const DATA_ROOT = path.resolve(process.cwd(), ".bewerbflow-data");
-const UPLOADS_DIR = path.join(DATA_ROOT, "uploads");
-const BUNDLES_DIR = path.join(DATA_ROOT, "bundles");
-const STATE_FILE = path.join(DATA_ROOT, "vault-state.json");
+function isCwdWritable(): boolean {
+  try {
+    fs.accessSync(process.cwd(), fs.constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isServerlessRuntime(): boolean {
+  return Boolean(
+    process.env.VERCEL ||
+      process.env.VERCEL_ENV ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      !isCwdWritable()
+  );
+}
+
+/**
+ * Resolves a writable data root across local dev (.bewerbflow-data) and
+ * read-only serverless runtimes like Vercel (/tmp/bewerbflow-data).
+ */
+export function resolveDataRoot(): string {
+  const explicit = process.env.BEWERBFLOW_DATA_DIR?.trim();
+  if (explicit) return path.resolve(explicit);
+  if (isServerlessRuntime()) {
+    return path.join(os.tmpdir(), "bewerbflow-data");
+  }
+  return path.resolve(process.cwd(), ".bewerbflow-data");
+}
+
+function getStoragePaths() {
+  const root = resolveDataRoot();
+  return {
+    root,
+    uploadsDir: path.join(root, "uploads"),
+    bundlesDir: path.join(root, "bundles"),
+    stateFile: path.join(root, "vault-state.json"),
+  };
+}
 
 function ensureDirs() {
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-  fs.mkdirSync(BUNDLES_DIR, { recursive: true });
+  const { uploadsDir, bundlesDir } = getStoragePaths();
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  fs.mkdirSync(bundlesDir, { recursive: true });
 }
 
 export function buildDefaultVaultState(): VaultState {
@@ -87,9 +125,10 @@ export function detectAllowedMimeFromBytes(buf: Buffer): string | null {
 }
 
 export function resolveSafeUploadPath(storageKey: string): string {
+  const { uploadsDir } = getStoragePaths();
   const safeName = path.basename(storageKey);
-  const fullPath = path.resolve(UPLOADS_DIR, safeName);
-  if (!fullPath.startsWith(UPLOADS_DIR + path.sep)) {
+  const fullPath = path.resolve(uploadsDir, safeName);
+  if (!fullPath.startsWith(uploadsDir + path.sep)) {
     throw new Error("Invalid storage key path");
   }
   return fullPath;
@@ -97,13 +136,14 @@ export function resolveSafeUploadPath(storageKey: string): string {
 
 export function readVaultState(): VaultState {
   ensureDirs();
-  if (!fs.existsSync(STATE_FILE)) {
+  const { stateFile } = getStoragePaths();
+  if (!fs.existsSync(/*turbopackIgnore: true*/ stateFile)) {
     const initial = buildDefaultVaultState();
-    fs.writeFileSync(STATE_FILE, JSON.stringify(initial, null, 2), "utf8");
+    fs.writeFileSync(/*turbopackIgnore: true*/ stateFile, JSON.stringify(initial, null, 2), "utf8");
     return initial;
   }
   try {
-    const raw = fs.readFileSync(STATE_FILE, "utf8");
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ stateFile, "utf8");
     const parsed = JSON.parse(raw) as Partial<VaultState>;
     return {
       profile: CandidateProfileSchema.parse(parsed.profile),
@@ -115,18 +155,19 @@ export function readVaultState(): VaultState {
     };
   } catch {
     const fallback = buildDefaultVaultState();
-    fs.writeFileSync(STATE_FILE, JSON.stringify(fallback, null, 2), "utf8");
+    fs.writeFileSync(/*turbopackIgnore: true*/ stateFile, JSON.stringify(fallback, null, 2), "utf8");
     return fallback;
   }
 }
 
 export function writeVaultState(nextState: VaultState): VaultState {
   ensureDirs();
+  const { stateFile } = getStoragePaths();
   const payload: VaultState = {
     ...nextState,
     updatedAt: new Date().toISOString(),
   };
-  fs.writeFileSync(STATE_FILE, JSON.stringify(payload, null, 2), "utf8");
+  fs.writeFileSync(/*turbopackIgnore: true*/ stateFile, JSON.stringify(payload, null, 2), "utf8");
   return payload;
 }
 
@@ -147,23 +188,24 @@ export function storeUploadedFile(buffer: Buffer, mimeType: string): string {
 
 export function readStoredFileBytes(storageKey: string): Buffer | null {
   const fullPath = resolveSafeUploadPath(storageKey);
-  if (!fs.existsSync(fullPath)) return null;
-  return fs.readFileSync(fullPath);
+  if (!fs.existsSync(/*turbopackIgnore: true*/ fullPath)) return null;
+  return fs.readFileSync(/*turbopackIgnore: true*/ fullPath);
 }
 
 export function deleteStoredFile(storageKey: string): boolean {
   const fullPath = resolveSafeUploadPath(storageKey);
-  if (fs.existsSync(fullPath)) {
-    fs.unlinkSync(fullPath);
+  if (fs.existsSync(/*turbopackIgnore: true*/ fullPath)) {
+    fs.unlinkSync(/*turbopackIgnore: true*/ fullPath);
     return true;
   }
   return false;
 }
 
 export function resolveSafeBundlePath(bundleKey: string): string {
+  const { bundlesDir } = getStoragePaths();
   const safeName = path.basename(bundleKey);
-  const fullPath = path.resolve(BUNDLES_DIR, safeName);
-  if (!fullPath.startsWith(BUNDLES_DIR + path.sep)) {
+  const fullPath = path.resolve(bundlesDir, safeName);
+  if (!fullPath.startsWith(bundlesDir + path.sep)) {
     throw new Error("Invalid bundle key path");
   }
   return fullPath;
@@ -180,15 +222,15 @@ export function storeBundlePdfBytes(bytes: Uint8Array, prefix = "bundle"): strin
 export function readBundlePdfBytes(bundleKey: string): Buffer | null {
   if (!bundleKey) return null;
   const fullPath = resolveSafeBundlePath(bundleKey);
-  if (!fs.existsSync(fullPath)) return null;
-  return fs.readFileSync(fullPath);
+  if (!fs.existsSync(/*turbopackIgnore: true*/ fullPath)) return null;
+  return fs.readFileSync(/*turbopackIgnore: true*/ fullPath);
 }
 
 export function deleteBundlePdf(bundleKey: string): boolean {
   if (!bundleKey) return false;
   const fullPath = resolveSafeBundlePath(bundleKey);
-  if (fs.existsSync(fullPath)) {
-    fs.unlinkSync(fullPath);
+  if (fs.existsSync(/*turbopackIgnore: true*/ fullPath)) {
+    fs.unlinkSync(/*turbopackIgnore: true*/ fullPath);
     return true;
   }
   return false;

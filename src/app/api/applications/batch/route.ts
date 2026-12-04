@@ -12,6 +12,8 @@ import {
   writeVaultState,
 } from "@/lib/storage/repository";
 
+export const maxDuration = 60;
+
 const BatchRequestSchema = z.object({
   leadIds: z.array(z.string()).optional(),
   customFocus: z.string().max(300).optional(),

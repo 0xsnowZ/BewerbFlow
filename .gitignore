@@ -4,5 +4,6 @@ out
 dist
 .env*.local
 .bewerbflow-data
+.vercel
 *.tsbuildinfo
 next-env.d.ts

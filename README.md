@@ -17,3 +17,16 @@ npm run lint
 npm run build
 npm run dev
 ```
+
+## Deploy on Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F0xsnowZ%2FBewerbFlow)
+
+1. Push/import [`0xsnowZ/BewerbFlow`](https://github.com/0xsnowZ/BewerbFlow) on Vercel (`Framework Preset: Next.js`).
+2. Storage adapts automatically: on read-only serverless runtimes (`VERCEL=1`), runtime vault state and generated PDFs automatically fall back to `/tmp/bewerbflow-data` so demo & studio workflows work immediately with zero `EROFS` errors.
+3. Optional Environment Variables in **Project Settings -> Environment Variables**:
+   - `GEMINI_API_KEY` or `OPENAI_API_KEY` — enables cloud multimodal OCR (`PDF` + image certificates) & AI cover-letter drafting on Vercel where local `pdftotext`/`tesseract` binaries aren't present.
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` — enables live staggered Safe Drip dispatch instead of MIME preview mode.
+   - `NEXT_PUBLIC_SITE_URL` — canonical public domain (`https://your-app.vercel.app`) for OpenGraph cards (`/opengraph-image`).
+   - `DATABASE_URL` & S3 credentials (from `.env.example`) — for multi-tenant persistent storage beyond ephemeral warm containers.
+4. Health check endpoint after deploy: `GET /api/health` (returns `storageMode`, active AI/SMTP providers, and environment).

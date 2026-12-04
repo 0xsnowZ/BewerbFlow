@@ -4,6 +4,8 @@ import { generateGroundedDraft } from "@/lib/ai/writer";
 import { TargetLeadSchema } from "@/lib/schemas";
 import { readVaultState } from "@/lib/storage/repository";
 
+export const maxDuration = 60;
+
 const DraftRequestSchema = z.object({
   lead: TargetLeadSchema,
   customFocus: z.string().max(300).optional(),

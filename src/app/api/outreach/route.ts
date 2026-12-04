@@ -11,6 +11,8 @@ import {
   writeVaultState,
 } from "@/lib/storage/repository";
 
+export const maxDuration = 60;
+
 const OutreachActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("schedule"),

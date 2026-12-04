@@ -11,6 +11,7 @@ import {
 } from "@/lib/storage/repository";
 
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {

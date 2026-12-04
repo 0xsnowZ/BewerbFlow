@@ -165,7 +165,7 @@ async function tryCloudVisionOcr(
   fileName: string
 ): Promise<{ text: string; engine: "gemini" | "openai" } | null> {
   const geminiKey = process.env.GEMINI_API_KEY;
-  if (geminiKey && mimeType.startsWith("image/")) {
+  if (geminiKey && (mimeType.startsWith("image/") || mimeType === "application/pdf")) {
     try {
       const b64 = fileBuffer.toString("base64");
       const res = await fetch(

@@ -3,6 +3,8 @@ import { compileApplicationPdfBundle } from "@/lib/pdf/compiler";
 import { PdfCompileRequestSchema } from "@/lib/schemas";
 import { readVaultState } from "@/lib/storage/repository";
 
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   try {
     const payload = PdfCompileRequestSchema.parse(await request.json());
