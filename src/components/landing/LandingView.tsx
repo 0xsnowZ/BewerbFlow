@@ -64,23 +64,50 @@ export function LandingView() {
       <Navbar activePath="/" />
 
       <main className="relative z-10">
-        {/* ============ HERO (EDITORIAL SAAS STATEMENT) ============ */}
-        <section className="mx-auto max-w-[1160px] px-4 pt-24 pb-8 text-center sm:px-6 sm:pt-28 md:px-10 md:pt-36 md:pb-12">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#dad6c9] bg-white/85 px-3.5 py-1.5 text-[11.5px] font-semibold text-[#2a2a2d] shadow-xs">
-            <span className="h-2 w-2 rounded-full bg-[#5c7838]" />
-            <span>{t.heroBadge}</span>
-          </div>
+        {/* ============ HERO (SCULPTURAL 3-LINE DISPLAY) ============ */}
+        <section className="mx-auto max-w-[1320px] px-4 pt-24 pb-8 text-center sm:px-6 sm:pt-28 md:px-10 md:pt-36 md:pb-10">
+          <h1 className="headline mx-auto max-w-[1220px] text-[clamp(36px,7.6vw,112px)] font-extrabold leading-[1.03] tracking-[-0.045em] text-[#0d0d10]">
+            <div className="line line-1 flex flex-wrap items-center justify-center gap-3 py-1 sm:gap-5 md:gap-7">
+              <span className="word inline-block overflow-hidden pb-2 -mb-2">
+                <span className="inline-block">{t.w1}</span>
+              </span>
+              <span className="word inline-block overflow-hidden pb-2 -mb-2">
+                <span className="inline-block">{t.w2}</span>
+              </span>
+            </div>
 
-          <h1 className="headline mx-auto max-w-[960px] text-[clamp(36px,5.6vw,78px)] font-extrabold leading-[1.03] tracking-[-0.04em] text-[#0d0d10]">
-            <span className="line line-1 block">{t.heroTitle1}</span>
-            <span className="line line-2 block text-[#5c7838]">{t.heroTitle2}</span>
+            <div className="line line-2 flex flex-wrap items-center justify-center gap-3 py-1 sm:gap-5 md:gap-7">
+              <span className="hero-fluted-pill" id="inlineImg" aria-hidden="true" />
+
+              <span className="word inline-block overflow-hidden pb-2 -mb-2">
+                <span className="inline-block">{t.w3}</span>
+              </span>
+
+              <span className="hero-sage-pill" id="ideaPill">
+                <span className="text-start text-[clamp(11px,1.15vw,16px)] font-semibold leading-[1.18] tracking-[-0.015em] text-[#0d0d10]">
+                  {t.pillLine1}
+                  <br />
+                  {t.pillLine2}
+                </span>
+                <span className="orb" aria-hidden="true" />
+              </span>
+            </div>
+
+            <div className="line line-3 flex flex-wrap items-center justify-center gap-3 py-1 sm:gap-5 md:gap-7">
+              <span className="word inline-block overflow-hidden pb-2 -mb-2">
+                <span className="inline-block">{t.w4}</span>
+              </span>
+              <span className="word inline-block overflow-hidden pb-2 -mb-2">
+                <span className="inline-block">{t.w5}</span>
+              </span>
+            </div>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-[15.5px] leading-[1.6] text-[#5c5a54] sm:text-[17px]">
+          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-[1.6] text-[#5c5a54] sm:text-[16.5px]">
             {t.leftDesc}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/studio"
               className="obsidian-pill inline-flex items-center gap-2 px-7 py-3.5 text-[14px] font-semibold no-underline shadow-lg"
@@ -97,15 +124,6 @@ export function LandingView() {
               <Play className="h-3.5 w-3.5 fill-current text-[#5c7838]" />
               <span>{t.leftLink}</span>
             </button>
-          </div>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium text-[#5c5a54]">
-            {t.heroProofs.map((item) => (
-              <span key={item} className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 shrink-0 text-[#5c7838]" />
-                <span>{item}</span>
-              </span>
-            ))}
           </div>
         </section>
 

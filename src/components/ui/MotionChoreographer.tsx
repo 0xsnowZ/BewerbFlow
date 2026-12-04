@@ -24,28 +24,37 @@ export function MotionChoreographer({ children }: { children: React.ReactNode })
         }
 
         if (hasLandingHero) {
-          if (root.querySelector(".headline .line")) {
-            gsap.set(".headline .line", { opacity: 0, y: 20 });
+          if (root.querySelector(".headline .word > span")) {
+            gsap.set(".headline .word > span", { y: "105%" });
+          }
+          if (root.querySelector("#inlineImg, #ideaPill")) {
+            gsap.set("#inlineImg, #ideaPill", { scale: 0.85, opacity: 0 });
           }
           if (root.querySelector("#bigImage")) {
             gsap.set("#bigImage", { opacity: 0, y: 28, scale: 0.985 });
-          }
-          if (root.querySelector(".col-left > *")) {
-            gsap.set(".col-left > *", { opacity: 0, y: 16 });
           }
 
           const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
           if (root.querySelector(".bf-nav")) {
             intro.to(".bf-nav", { opacity: 1, y: 0, duration: 0.5 }, 0.04);
           }
-          if (root.querySelector(".headline .line")) {
-            intro.to(".headline .line", { opacity: 1, y: 0, duration: 0.65, stagger: 0.09 }, 0.14);
+          if (root.querySelector(".line-1 .word > span")) {
+            intro.to(".line-1 .word > span", { y: "0%", duration: 0.72, stagger: 0.08 }, 0.14);
+          }
+          if (root.querySelector("#inlineImg")) {
+            intro.to("#inlineImg", { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.4)" }, 0.28);
+          }
+          if (root.querySelector(".line-2 .word > span")) {
+            intro.to(".line-2 .word > span", { y: "0%", duration: 0.72 }, 0.34);
+          }
+          if (root.querySelector("#ideaPill")) {
+            intro.to("#ideaPill", { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.4)" }, 0.42);
+          }
+          if (root.querySelector(".line-3 .word > span")) {
+            intro.to(".line-3 .word > span", { y: "0%", duration: 0.72, stagger: 0.08 }, 0.48);
           }
           if (root.querySelector("#bigImage")) {
-            intro.to("#bigImage", { opacity: 1, y: 0, scale: 1, duration: 0.75 }, 0.35);
-          }
-          if (root.querySelector(".col-left > *")) {
-            intro.to(".col-left > *", { opacity: 1, y: 0, duration: 0.55, stagger: 0.07 }, 0.5);
+            intro.to("#bigImage", { opacity: 1, y: 0, scale: 1, duration: 0.75 }, 0.62);
           }
         } else if (root.querySelector(".bf-nav")) {
           gsap.to(".bf-nav", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" });
