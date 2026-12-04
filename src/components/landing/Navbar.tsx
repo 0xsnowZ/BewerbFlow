@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, LogOut, Menu, UserCheck, X } from "lucide-react";
+import { ArrowUpRight, LogOut, Menu, UserCheck, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useAuth } from "@/components/ui/AuthProvider";
 import { useLanguage } from "@/components/ui/LanguageProvider";
@@ -18,7 +18,8 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const nav = t.nav;
   const isAuthPage = activePath === "/login" || activePath === "/register";
-  const isProtectedRoute = ["/vault", "/studio", "/tracker"].includes(activePath);
+  const isWorkspaceRoute = ["/vault", "/studio", "/tracker"].includes(activePath);
+  const showWorkspaceNav = isWorkspaceRoute || (!loading && Boolean(user));
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -29,87 +30,61 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  const desktopLinks = showWorkspaceNav
+    ? [
+        { href: "/vault", label: nav.vault, id: "/vault" },
+        { href: "/studio", label: nav.studio, id: "/studio" },
+        { href: "/tracker", label: nav.tracker, id: "/tracker" },
+        { href: "/about", label: nav.about, id: "/about" },
+      ]
+    : [
+        { href: "/#features", label: nav.features, id: "features" },
+        { href: "/#autoazubi", label: nav.autoazubi, id: "autoazubi" },
+        { href: "/#pricing", label: nav.pricing, id: "pricing" },
+        { href: "/about", label: nav.about, id: "/about" },
+      ];
+
+  const mobileLinks = [
+    { href: "/#features", label: nav.features, id: "features" },
+    { href: "/#autoazubi", label: nav.autoazubi, id: "autoazubi" },
+    { href: "/#pricing", label: nav.pricing, id: "pricing" },
+    { href: "/vault", label: nav.vault, id: "/vault" },
+    { href: "/studio", label: nav.studio, id: "/studio" },
+    { href: "/tracker", label: nav.tracker, id: "/tracker" },
+    { href: "/about", label: nav.about, id: "/about" },
+  ];
+
   return (
-    <nav className="bf-nav no-print px-4 py-3 md:px-10 md:py-4">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3">
-        <Link href="/" className="group flex min-w-0 items-center text-[#0d0d10] no-underline">
+    <nav className="bf-nav no-print px-4 py-3 md:px-10 md:py-3.5">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4">
+        <Link href="/" className="group flex min-w-0 shrink-0 items-center text-[#0d0d10] no-underline">
           <BrandLogo size="sm" subtitle={nav.brandTagline} hideSubtitleOnMobile />
         </Link>
 
-        <ul className="hidden items-center gap-6 lg:flex">
-          <li>
-            <Link
-              href="/#features"
-              className="group inline-flex items-center gap-1 text-[14px] font-medium text-[#2a2a2d] transition-colors hover:text-[#0d0d10]"
-            >
-              <span>{nav.features}</span>
-              <ChevronDown className="h-3 w-3 transition-transform duration-300 group-hover:rotate-180" />
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/#autoazubi"
-              className="group inline-flex items-center gap-1 text-[14px] font-medium text-[#2a2a2d] transition-colors hover:text-[#0d0d10]"
-            >
-              <span>{nav.autoazubi}</span>
-              <ChevronDown className="h-3 w-3 transition-transform duration-300 group-hover:rotate-180" />
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/vault"
-              className={`text-[14px] font-medium transition-colors hover:text-[#0d0d10] ${
-                activePath === "/vault" ? "font-semibold text-[#0d0d10] underline underline-offset-4" : "text-[#2a2a2d]"
-              }`}
-            >
-              {nav.vault}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/studio"
-              className={`text-[14px] font-medium transition-colors hover:text-[#0d0d10] ${
-                activePath === "/studio" ? "font-semibold text-[#0d0d10] underline underline-offset-4" : "text-[#2a2a2d]"
-              }`}
-            >
-              {nav.studio}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/tracker"
-              className={`text-[14px] font-medium transition-colors hover:text-[#0d0d10] ${
-                activePath === "/tracker" ? "font-semibold text-[#0d0d10] underline underline-offset-4" : "text-[#2a2a2d]"
-              }`}
-            >
-              {nav.tracker}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/about"
-              className={`text-[14px] font-medium transition-colors hover:text-[#0d0d10] ${
-                activePath === "/about"
-                  ? "font-semibold text-[#0d0d10] underline underline-offset-4"
-                  : "text-[#2a2a2d]"
-              }`}
-            >
-              {nav.about}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/#pricing"
-              className="text-[14px] font-medium text-[#2a2a2d] transition-colors hover:text-[#0d0d10]"
-            >
-              {nav.pricing}
-            </Link>
-          </li>
+        {/* Clean single-row center navigation without misleading dropdown arrows */}
+        <ul className="hidden items-center gap-1.5 lg:flex">
+          {desktopLinks.map((item) => {
+            const active = activePath === item.id;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13.5px] font-medium no-underline transition ${
+                    active
+                      ? "bg-[#0d0d10]/8 font-semibold text-[#0d0d10]"
+                      : "text-[#5c5a54] hover:bg-black/[0.04] hover:text-[#0d0d10]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <div
-            className="inline-flex items-center rounded-full border border-[#dad6c9] bg-white/75 p-0.5 shadow-sm"
+            className="inline-flex items-center rounded-full border border-[#dad6c9] bg-white/80 p-0.5 shadow-xs"
             role="group"
             aria-label="Language switcher"
             dir="ltr"
@@ -133,13 +108,14 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
               );
             })}
           </div>
+
           {!loading && user ? (
             <>
               <div className="hidden items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white/90 py-1 ps-2.5 pe-1.5 shadow-xs sm:flex">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#bfd58f] text-[10.5px] font-bold text-[#0d0d10]">
                   {user.name.trim().slice(0, 1).toUpperCase() || <UserCheck className="h-3 w-3" />}
                 </span>
-                <span className="max-w-[100px] truncate text-[12px] font-semibold text-[#0d0d10]">
+                <span className="max-w-[96px] truncate text-[12px] font-semibold text-[#0d0d10]">
                   {user.name.split(" ")[0]}
                 </span>
                 <button
@@ -152,29 +128,23 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <Link
-                href={activePath === "/studio" ? "/about" : "/studio"}
-                className="obsidian-pill hidden items-center gap-1.5 px-5 py-2.5 text-[13.5px] font-medium no-underline sm:inline-flex md:px-6 md:py-3"
-              >
-                <span>{activePath === "/studio" ? nav.about : nav.tryStudio}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
+              {!isWorkspaceRoute && (
+                <Link
+                  href="/studio"
+                  className="obsidian-pill hidden items-center gap-1.5 whitespace-nowrap px-5 py-2.5 text-[13px] font-medium no-underline sm:inline-flex"
+                >
+                  <span>{nav.tryStudio}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                </Link>
+              )}
             </>
-          ) : loading && isProtectedRoute ? (
-            <Link
-              href={activePath === "/studio" ? "/about" : "/studio"}
-              className="obsidian-pill hidden items-center gap-1.5 px-5 py-2.5 text-[13.5px] font-medium no-underline sm:inline-flex md:px-6 md:py-3"
-            >
-              <span>{activePath === "/studio" ? nav.about : nav.tryStudio}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          ) : !isAuthPage ? (
+          ) : !isWorkspaceRoute && !isAuthPage ? (
             <Link
               href="/login"
-              className="obsidian-pill hidden items-center gap-1.5 px-5 py-2.5 text-[13.5px] font-medium no-underline sm:inline-flex md:px-6 md:py-3"
+              className="obsidian-pill hidden items-center gap-1.5 whitespace-nowrap px-5 py-2.5 text-[13px] font-medium no-underline sm:inline-flex"
             >
               <span>{nav.signIn}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
             </Link>
           ) : null}
 
@@ -194,15 +164,7 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
       {menuOpen && (
         <div className="mx-auto mt-3 max-w-[1400px] rounded-2xl border border-[#dad6c9] bg-[#fafaf7] p-4 shadow-lg lg:hidden">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {[
-              { href: "/#features", label: nav.features, id: "features" },
-              { href: "/#autoazubi", label: nav.autoazubi, id: "autoazubi" },
-              { href: "/vault", label: nav.vault, id: "/vault" },
-              { href: "/studio", label: nav.studio, id: "/studio" },
-              { href: "/tracker", label: nav.tracker, id: "/tracker" },
-              { href: "/about", label: nav.about, id: "/about" },
-              { href: "/#pricing", label: nav.pricing, id: "pricing" },
-            ].map((item) => (
+            {mobileLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -235,14 +197,16 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
                       {user.name.split(" ")[0]} · {nav.signOut}
                     </span>
                   </button>
-                  <Link
-                    href={activePath === "/studio" ? "/about" : "/studio"}
-                    onClick={() => setMenuOpen(false)}
-                    className="obsidian-pill inline-flex min-h-[40px] items-center gap-1.5 px-5 py-2 text-[13px] font-semibold no-underline"
-                  >
-                    <span>{activePath === "/studio" ? nav.about : nav.tryStudio}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
+                  {!isWorkspaceRoute && (
+                    <Link
+                      href="/studio"
+                      onClick={() => setMenuOpen(false)}
+                      className="obsidian-pill inline-flex min-h-[40px] items-center gap-1.5 px-5 py-2 text-[13px] font-semibold no-underline"
+                    >
+                      <span>{nav.tryStudio}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                    </Link>
+                  )}
                 </>
               ) : (
                 <Link
@@ -251,7 +215,7 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
                   className="obsidian-pill inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 px-5 py-2 text-[13px] font-semibold no-underline"
                 >
                   <span>{nav.signIn}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                 </Link>
               )}
             </div>

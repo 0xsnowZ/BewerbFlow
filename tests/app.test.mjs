@@ -124,7 +124,8 @@ test("BewerbFlow - landing page uses generic demo data and single unauthenticate
     navbarSrc.includes("!isAuthPage ?"),
     "Navbar must render only one single primary CTA pill when signed out"
   );
-  assert.ok(navbarSrc.includes('href="/about"'), "Navbar must link to /about instead of design-system");
+  assert.ok(navbarSrc.includes('"/about"'), "Navbar must link to /about instead of design-system");
+  assert.ok(!navbarSrc.includes("ChevronDown"), "Navbar must not render fake dropdown arrows on anchor links");
   const aboutSrc = fs.readFileSync(path.join(rootDir, "src/components/about/AboutView.tsx"), "utf8");
   assert.ok(aboutSrc.includes("t.about"), "AboutView must render localized about content");
   const legacyDsSrc = fs.readFileSync(path.join(rootDir, "src/app/design-system/page.tsx"), "utf8");
