@@ -39,10 +39,22 @@ export function LandingView() {
   const [showAuditModal, setShowAuditModal] = useState(false);
 
   const previewTabs: { id: PacketTabId; label: string }[] = [
-    { id: "deckblatt", label: lang === "ar" ? "الغلاف" : "Deckblatt" },
-    { id: "anschreibe", label: lang === "ar" ? "رسالة الدافع" : "Motivationsschreiben" },
-    { id: "lebenslauf", label: lang === "ar" ? "السيرة الذاتية" : "Lebenslauf" },
-    { id: "arbeitsproben", label: lang === "ar" ? "نماذج العمل" : "Arbeitsproben" },
+    {
+      id: "deckblatt",
+      label: lang === "ar" ? "الغلاف" : lang === "en" ? "Cover Sheet" : "Deckblatt",
+    },
+    {
+      id: "anschreibe",
+      label: lang === "ar" ? "رسالة الدافع" : lang === "en" ? "Cover Letter" : "Anschreiben",
+    },
+    {
+      id: "lebenslauf",
+      label: lang === "ar" ? "السيرة الذاتية" : lang === "en" ? "Resume" : "Lebenslauf",
+    },
+    {
+      id: "arbeitsproben",
+      label: lang === "ar" ? "نماذج العمل" : lang === "en" ? "Work Samples" : "Arbeitsproben",
+    },
   ];
 
   const currentLead = SAMPLE_LEADS[leadIdx];
@@ -52,237 +64,171 @@ export function LandingView() {
       <Navbar activePath="/" />
 
       <main className="relative z-10">
-        {/* ============ HERO ============ */}
-        <section className="mx-auto max-w-[1380px] px-4 pt-24 pb-6 text-center sm:px-5 sm:pt-28 md:px-10 md:pt-36 md:pb-8">
-          <h1 className="headline mx-auto max-w-[1280px] text-[clamp(34px,8.2vw,120px)] font-extrabold leading-[1.03] tracking-[-0.045em] text-[#0d0d10]">
-            <div className="line line-1 flex flex-wrap items-center justify-center gap-2.5 py-1 sm:gap-4 md:gap-7">
-              <span className="word inline-block overflow-hidden pb-2 -mb-2">
-                <span className="inline-block">{t.w1}</span>
-              </span>
-              <span className="word inline-block overflow-hidden pb-2 -mb-2">
-                <span className="inline-block">{t.w2}</span>
-              </span>
-            </div>
-
-            <div className="line line-2 flex flex-wrap items-center justify-center gap-3 py-1 md:gap-6">
-              <span
-                className="inline-pill-art"
-                id="inlineImg"
-                aria-hidden="true"
-                title="German Cover Sheet & CV Preview"
-              >
-                <span className="relative z-10 flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-1.5 text-[11px] font-bold tracking-normal text-[#0d0d10] shadow-md md:px-4 md:py-2 md:text-[13px]">
-                  <FileText className="h-3.5 w-3.5 text-[#5c7838] md:h-4 md:w-4" />
-                  <span>{t.inlinePill}</span>
-                </span>
-              </span>
-
-              <span className="word inline-block overflow-hidden pb-2 -mb-2">
-                <span className="inline-block">{t.w3}</span>
-              </span>
-
-              <span className="idea-pill" id="ideaPill">
-                <span className="txt text-start text-[clamp(11px,1.15vw,17px)] font-semibold leading-[1.15] tracking-[-0.015em] text-[#0d0d10]">
-                  {t.pillLine1}
-                  <br />
-                  {t.pillLine2}
-                </span>
-                <span className="leaf text-[#fafaf7]">
-                  <Check className="relative z-10 h-5 w-5 stroke-[2.8]" />
-                </span>
-              </span>
-            </div>
-
-            <div className="line line-3 flex flex-wrap items-center justify-center gap-4 py-1 md:gap-7">
-              <span className="word inline-block overflow-hidden pb-2 -mb-2">
-                <span className="inline-block">{t.w4}</span>
-              </span>
-              <span className="word inline-block overflow-hidden pb-2 -mb-2">
-                <span className="inline-block">{t.w5}</span>
-              </span>
-            </div>
-          </h1>
-        </section>
-
-        {/* ============ 3-COLUMN SHOWCASE BENTO ============ */}
-        <section className="below mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-4 pt-6 pb-16 sm:px-5 lg:grid-cols-[1fr_1.65fr_1fr] md:px-10 md:pt-12 md:pb-24">
-          {/* LEFT COLUMN */}
-          <div className="col-left flex flex-col items-start gap-7 lg:pt-16">
-            <div>
-              <h3 className="text-[22px] font-bold tracking-[-0.025em] text-[#0d0d10]">
-                {t.leftTitle}
-              </h3>
-              <p className="mt-3 max-w-[340px] text-[13.5px] leading-[1.55] text-[#2a2a2d] lg:max-w-[260px]">
-                {t.leftDesc}
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowAuditModal(true)}
-                className={`mt-4 min-h-[36px] cursor-pointer border-none bg-transparent p-0 text-[12px] font-semibold text-[#0d0d10] underline underline-offset-4 transition-opacity hover:opacity-70 ${
-                  isRtl ? "" : "uppercase tracking-[0.08em]"
-                }`}
-              >
-                {t.leftLink}
-              </button>
-            </div>
-
-            <div className="mini-well w-full max-w-[320px] lg:max-w-[290px]">
-              <div className="mini-art-stone relative mb-3.5 flex h-[142px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-[#0d0d10] shadow-xs">
-                    {t.miniTag}
-                  </span>
-                  <span className="rounded-full bg-[#0d0d10] px-2.5 py-0.5 text-[9.5px] font-semibold text-[#bfd58f]" dir="ltr">
-                    3,4 MB PDF
-                  </span>
-                </div>
-                <div className="rounded-xl border border-black/5 bg-white/95 p-2.5 shadow-xs">
-                  <div className="text-[10.5px] font-bold text-[#0d0d10]">{t.miniTitle}</div>
-                  <div className="mt-0.5 text-[9.5px] text-[#5c5a54]">{t.miniSub}</div>
-                </div>
-              </div>
-              <div className="text-[14px] font-semibold tracking-[-0.01em] text-[#0d0d10]">
-                {t.miniLabel}
-              </div>
-            </div>
+        {/* ============ HERO (EDITORIAL SAAS STATEMENT) ============ */}
+        <section className="mx-auto max-w-[1160px] px-4 pt-24 pb-8 text-center sm:px-6 sm:pt-28 md:px-10 md:pt-36 md:pb-12">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#dad6c9] bg-white/85 px-3.5 py-1.5 text-[11.5px] font-semibold text-[#2a2a2d] shadow-xs">
+            <span className="h-2 w-2 rounded-full bg-[#5c7838]" />
+            <span>{t.heroBadge}</span>
           </div>
 
-          {/* CENTER SHOWCASE */}
-          <div className="col-center order-first relative lg:order-none">
-            <div className="try-pill-wrap mb-4 flex justify-center">
-              <Link
-                href="/studio"
-                className="obsidian-pill inline-flex items-center gap-2 whitespace-nowrap px-6 py-3 text-[13.5px] font-medium no-underline shadow-xl sm:px-7 sm:py-3.5 sm:text-[14px]"
-              >
-                <Sparkles className="h-4 w-4 text-[#bfd58f]" />
-                <span>{t.tryBtn}</span>
-              </Link>
+          <h1 className="headline mx-auto max-w-[960px] text-[clamp(36px,5.6vw,78px)] font-extrabold leading-[1.03] tracking-[-0.04em] text-[#0d0d10]">
+            <span className="line line-1 block">{t.heroTitle1}</span>
+            <span className="line line-2 block text-[#5c7838]">{t.heroTitle2}</span>
+          </h1>
+
+          <p className="mx-auto mt-5 max-w-2xl text-[15.5px] leading-[1.6] text-[#5c5a54] sm:text-[17px]">
+            {t.leftDesc}
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/studio"
+              className="obsidian-pill inline-flex items-center gap-2 px-7 py-3.5 text-[14px] font-semibold no-underline shadow-lg"
+            >
+              <Sparkles className="h-4 w-4 text-[#bfd58f]" />
+              <span>{t.tryBtn}</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowAuditModal(true)}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#dad6c9] bg-white/90 px-6 py-3.5 text-[13.5px] font-semibold text-[#0d0d10] shadow-xs transition hover:border-[#0d0d10]"
+            >
+              <Play className="h-3.5 w-3.5 fill-current text-[#5c7838]" />
+              <span>{t.leftLink}</span>
+            </button>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium text-[#5c5a54]">
+            {t.heroProofs.map((item) => (
+              <span key={item} className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 shrink-0 text-[#5c7838]" />
+                <span>{item}</span>
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {/* ============ PRODUCT SHOWCASE WINDOW ============ */}
+        <section className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-6 md:px-10 md:pb-24">
+          <div
+            id="bigImage"
+            className="rounded-[28px] border border-[#dad6c9] bg-white/90 p-3 shadow-2xl backdrop-blur-sm sm:p-5"
+          >
+            {/* Window Header Bar */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dad6c9]/80 bg-[#f7f5f0] px-3.5 py-2.5 sm:px-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#dad6c9]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#dad6c9]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#bfd58f]" />
+                </div>
+                <span className="text-[12px] font-bold text-[#0d0d10]">{t.showcaseTitle}</span>
+                <select
+                  value={leadIdx}
+                  onChange={(e) => setLeadIdx(Number(e.target.value))}
+                  aria-label="Select target company lead"
+                  className="max-w-[195px] cursor-pointer truncate rounded-xl border border-[#dad6c9] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#0d0d10] outline-none"
+                >
+                  {SAMPLE_LEADS.map((lead, i) => (
+                    <option key={lead.id} value={i}>
+                      {lead.company.split(" ").slice(0, 2).join(" ")} ({lead.city})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1">
+                {previewTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`cursor-pointer rounded-xl px-2.5 py-1.5 text-[11.5px] font-semibold transition ${
+                      activeTab === tab.id
+                        ? "bg-[#0d0d10] text-[#fafaf7]"
+                        : "bg-transparent text-[#5c5a54] hover:bg-black/5 hover:text-[#0d0d10]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div
-              className="showcase-canvas flex min-h-[380px] flex-col justify-between p-4 sm:min-h-[450px] md:min-h-[470px] md:p-7"
-              id="bigImage"
-            >
-              {/* Interactive live target company + tab selector */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/88 p-2 shadow-sm backdrop-blur-md">
-                <div className="flex flex-wrap gap-1">
-                  {previewTabs.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`cursor-pointer rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${
-                        activeTab === tab.id
-                          ? "bg-[#0d0d10] text-[#fafaf7]"
-                          : "bg-transparent text-[#2a2a2d] hover:bg-black/5"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
+            {/* 2-Column Clean Workspace Interior */}
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[310px_minmax(0,1fr)]">
+              {/* Left Summary Sidebar — Flat Crisp Hairline Cards */}
+              <div className="col-left order-last flex flex-col gap-3.5 lg:order-none">
+                {/* Credential Sync Card */}
+                <div className="rounded-2xl border border-[#dad6c9] bg-[#f7f5f0] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#0d0d10]">
+                      <ShieldCheck className="h-4 w-4 text-[#5c7838]" />
+                      <span>{t.ocrVaultChip}</span>
+                    </span>
+                    <span className="rounded-full bg-[#bfd58f] px-2.5 py-0.5 text-[10px] font-bold text-[#22320e]">
+                      {t.vaultCardBadge}
+                    </span>
+                  </div>
+                  <div className="mt-3 text-[13.5px] font-bold text-[#0d0d10]">
+                    {t.vaultCardTitle}
+                  </div>
+                  <p className="mt-1 text-[12px] leading-snug text-[#5c5a54]">{t.vaultCardSub}</p>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <select
-                    value={leadIdx}
-                    onChange={(e) => setLeadIdx(Number(e.target.value))}
-                    aria-label="Select target company lead"
-                    className="max-w-[175px] cursor-pointer truncate rounded-xl border border-[#dad6c9] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0d0d10] outline-none"
+                {/* Portfolio & Size Card */}
+                <div className="rounded-2xl border border-[#dad6c9] bg-[#f7f5f0] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full border border-[#dad6c9] bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-[#2a2a2d]">
+                      {t.miniTag}
+                    </span>
+                    <span
+                      className="rounded-full bg-[#0d0d10] px-2.5 py-0.5 text-[10px] font-semibold text-[#bfd58f]"
+                      dir="ltr"
+                    >
+                      3.4 MB PDF
+                    </span>
+                  </div>
+                  <div className="mt-3 text-[13.5px] font-bold text-[#0d0d10]">{t.miniLabel}</div>
+                  <div className="mt-1 text-[12px] font-medium text-[#2a2a2d]">{t.miniTitle}</div>
+                  <p className="mt-0.5 text-[11.5px] text-[#5c5a54]">{t.miniSub}</p>
+                </div>
+
+                {/* Throughput Metric Obsidian Card */}
+                <div className="col-right rounded-2xl bg-[#0d0d10] p-5 text-[#fafaf7]">
+                  <div
+                    className="stat-count flex items-baseline gap-1 text-[34px] font-extrabold tracking-[-0.04em] text-[#bfd58f]"
+                    data-count="120"
+                    dir="ltr"
                   >
-                    {SAMPLE_LEADS.map((lead, i) => (
-                      <option key={lead.id} value={i}>
-                        {lead.company.split(" ").slice(0, 2).join(" ")} ({lead.city})
-                      </option>
-                    ))}
-                  </select>
+                    <span>120</span>
+                    <small className="text-[18px] font-bold text-white/75">+</small>
+                  </div>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-white/75">{t.statDesc}</p>
                   <button
                     type="button"
                     onClick={() => setShowAuditModal(true)}
-                    aria-label="Inspect raw PDF fixes"
-                    title="Inspect raw 10-page PDF fixes"
-                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#0d0d10] text-[#bfd58f] transition hover:opacity-90"
+                    className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 border-none bg-transparent p-0 text-[12px] font-semibold text-[#bfd58f] underline underline-offset-4 hover:text-white"
                   >
-                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>{t.leftLink}</span>
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                   </button>
                 </div>
               </div>
 
-              {/* Embedded A4 DIN 5008 mini document card */}
-              <div className="relative z-10 mx-auto mt-3.5 w-full max-w-[440px]">
-                <Din5008PreviewSheet
-                  activeTab={activeTab}
-                  lead={currentLead}
-                  profile={LANDING_GENERIC_CANDIDATE}
-                  customDraft={buildGenericLandingLetter(currentLead)}
-                  customAttachments={LANDING_GENERIC_CANDIDATE.attachments}
-                  compact
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT COLUMN */}
-          <div className="col-right flex flex-col gap-8 lg:pt-16">
-            <div className="flex items-center gap-3.5">
-              <div className="inline-flex">
-                {[
-                  { initials: "LW", bg: "bg-[#0d0d10] text-[#bfd58f]" },
-                  { initials: "LB", bg: "bg-[#bfd58f] text-[#0d0d10]" },
-                  { initials: "TK", bg: "bg-[#e26a4d] text-white" },
-                ].map((av, idx) => (
-                  <div
-                    key={av.initials}
-                    className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#efede8] text-[11px] font-bold shadow-sm ${av.bg} ${
-                      idx > 0 ? "-ms-2.5" : ""
-                    }`}
-                  >
-                    {av.initials}
-                  </div>
-                ))}
-              </div>
-              <div className="whitespace-pre-line text-[13px] font-medium leading-[1.3] text-[#0d0d10]">
-                {t.expertsTxt}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div
-                className="stat-count flex items-baseline gap-1 text-[38px] font-extrabold tracking-[-0.04em] text-[#0d0d10]"
-                data-count="120"
-              >
-                <span>120</span>
-                <small className="text-[20px] font-bold text-[#2a2a2d]">+</small>
-              </div>
-              <p className="max-w-[210px] text-[13px] leading-[1.45] text-[#2a2a2d]">
-                {t.statDesc}
-              </p>
-            </div>
-
-            <div className="mini-well w-full max-w-[320px] lg:max-w-[290px]">
-              <div className="flex flex-col justify-between rounded-[20px] bg-[#0d0d10] p-4 text-[#fafaf7] shadow-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-semibold text-[#fafaf7]">
-                    {t.ocrVaultChip}
-                  </span>
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#bfd58f]/20 text-[#bfd58f]">
-                    <ShieldCheck className="h-4 w-4" />
-                  </span>
+              {/* Right Live A4 Sheet Stage */}
+              <div className="rounded-2xl border border-[#dad6c9]/80 bg-[#efede8] p-3 sm:p-5">
+                <div className="mx-auto max-w-[540px]">
+                  <Din5008PreviewSheet
+                    activeTab={activeTab}
+                    lead={currentLead}
+                    profile={LANDING_GENERIC_CANDIDATE}
+                    customDraft={buildGenericLandingLetter(currentLead)}
+                    customAttachments={LANDING_GENERIC_CANDIDATE.attachments}
+                    compact
+                  />
                 </div>
-                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.06] p-2.5" dir="ltr">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-[#bfd58f]">telc Deutsch B2</span>
-                    <span className="rounded-full bg-[#bfd58f] px-2 py-0.5 text-[9px] font-bold text-[#0d0d10]">
-                      Ready
-                    </span>
-                  </div>
-                  <div className="mt-1 text-[10px] text-white/70">
-                    Timeline verified · Gap check OK
-                  </div>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between text-[13px] font-semibold tracking-[-0.01em] text-[#0d0d10]">
-                <span>{t.ocrVaultChip}</span>
-                <span className="text-[11px] font-bold text-[#5c7838]" dir="ltr">100%</span>
               </div>
             </div>
           </div>

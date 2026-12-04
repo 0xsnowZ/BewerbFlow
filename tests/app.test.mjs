@@ -108,6 +108,8 @@ test("BewerbFlow - landing page uses generic demo data and single unauthenticate
   assert.ok(!landingSrc.includes('"YB"'), "LandingView avatars must use generic initials");
   assert.ok(!landingSrc.includes("figurine-art-violet"), "LandingView must not use distorted oval widget");
   assert.ok(!landingSrc.includes("sphere sp-"), "LandingView must not render overlapping spheres");
+  assert.ok(!landingSrc.includes("inline-pill-art"), "LandingView hero must stay purely typographic without nested pills");
+  assert.ok(!landingSrc.includes("mini-well"), "LandingView cards must use flat single-layer cards without nested gray wells");
   assert.ok(landingSrc.includes("LANDING_GENERIC_CANDIDATE"), "LandingView must pass generic showcase profile");
   assert.ok(landingSrc.includes("LANDING_GENERIC_AUDIT_FIXES"), "LandingView modal must use generic audit items");
 
