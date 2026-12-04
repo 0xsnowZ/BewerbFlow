@@ -60,7 +60,7 @@ export function Din5008PreviewSheet({
   const attachmentList =
     certDocs.length > 0
       ? [
-          "Motivationsschreiben (DIN 5008)",
+          "Motivationsschreiben (Anschreiben)",
           "Tabellarischer Lebenslauf",
           ...certDocs.map((d) => d.originalName),
           ...(workPhotoDocs.length > 0 ? ["Arbeitsproben & Praxiseinblicke"] : []),
@@ -203,7 +203,7 @@ export function Din5008PreviewSheet({
               </div>
             </div>
             <span className="rounded-full bg-[#bfd58f]/60 px-2 py-0.5 text-[8.5px] font-semibold text-[#354b19]">
-              DIN 5008 Konform
+              Profi-Format · A4
             </span>
           </div>
 

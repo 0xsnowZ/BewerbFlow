@@ -69,7 +69,7 @@ export function LandingView() {
                 className="inline-pill-art"
                 id="inlineImg"
                 aria-hidden="true"
-                title="DIN 5008 Deckblatt & CV Preview"
+                title="German Cover Sheet & CV Preview"
               >
                 <span className="relative z-10 flex items-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-[11px] font-bold tracking-normal text-[#0d0d10] shadow-md md:px-4 md:py-2 md:text-[13px]">
                   <FileText className="h-3.5 w-3.5 text-[#5c7838] md:h-4 md:w-4" />

@@ -205,9 +205,9 @@ export function evaluateApplicationQuality({
   const checks: QualityCheckItem[] = [
     {
       id: "din-length",
-      labelDe: "DIN 5008 Seitenlimit (1 A4-Seite)",
-      labelEn: "DIN 5008 1-page fit",
-      labelAr: "تناسب الصفحة الواحدة DIN 5008",
+      labelDe: "Seitenlimit (1 A4-Seite)",
+      labelEn: "1-page letter fit",
+      labelAr: "تناسب الرسالة في صفحة واحدة",
       passed: estimatedLetterPages === 1 && wordCount >= 110,
       score: estimatedLetterPages === 1 && wordCount >= 110 ? 20 : estimatedLetterPages === 1 ? 12 : 6,
       maxScore: 20,

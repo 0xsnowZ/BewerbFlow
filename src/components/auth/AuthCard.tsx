@@ -117,7 +117,7 @@ export function AuthCard({
 
             <div className="relative z-10 flex flex-wrap items-center gap-2 border-t border-white/10 pt-6 text-[11px] font-semibold text-white/65" dir="ltr">
               <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1">
-                DIN 5008 A4
+                German A4 Pro
               </span>
               <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1">
                 scrypt + HttpOnly

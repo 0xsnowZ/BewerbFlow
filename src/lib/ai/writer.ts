@@ -121,7 +121,7 @@ async function tryLlmDraft(
 } | null> {
   const systemPrompt = `Du bist ein erfahrener deutscher Bewerbungsberater für Ausbildung, Handwerk und Technik.
 REGELN:
-1. Schreibe ein präzises, authentisches DIN-5008-Motivationsschreiben (max. 3 kompakte Absätze + kurzer Schlusssatz, 160–270 Wörter, passt sicher auf 1 A4-Seite).
+1. Schreibe ein präzises, authentisches deutsches Motivationsschreiben (max. 3 kompakte Absätze + kurzer Schlusssatz, 160–270 Wörter, passt sicher auf 1 A4-Seite).
 2. VERBOTENE KLISCHEES: Beginne NIEMALS mit "Mit großem Interesse..." oder "Hiermit bewerbe ich mich...". Steige direkt mit konkretem Nutzen für den Betrieb und belegbarer Praxis ein.
 3. Verwende AUSSCHLIESSLICH belegbare Fakten aus CandidateProfile und VerifiedFacts. Erfinde NIEMALS Daten, Noten oder Stationen.
 4. Wenn der Bewerber aus dem Ausland kommt, bestätige knapp und souverän Standortverfügbarkeit zum Ausbildungsstart sowie Sprachsicherheit für die Berufsschule.
@@ -289,7 +289,7 @@ export async function generateGroundedDraft({
   }
   const wordCount = joinedBody.trim().split(/\s+/).filter(Boolean).length;
   if (wordCount > 315) {
-    hallucinationWarnings.push(`Anschreiben ist mit ${wordCount} Wörtern zu lang für 1 DIN-5008-Seite.`);
+    hallucinationWarnings.push(`Anschreiben ist mit ${wordCount} Wörtern zu lang für 1 A4-Seite.`);
   }
 
   const quality = evaluateApplicationQuality({

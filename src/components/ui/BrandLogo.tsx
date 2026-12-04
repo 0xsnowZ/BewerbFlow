@@ -153,7 +153,7 @@ export function BrandLogo({
                   : "bg-[#bfd58f]/65 text-[#22320e]"
               }`}
             >
-              DIN 5008
+              PRO A4
             </span>
           )}
         </span>

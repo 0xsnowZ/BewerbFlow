@@ -27,7 +27,7 @@ export function buildOutreachEmailCopy(
     "Kurzüberblick meiner geprüften Nachweise:",
     ...highlights.slice(0, 4),
     "",
-    "Im angehängten PDF finden Sie Deckblatt, DIN-5008-Motivationsschreiben, tabellarischen Lebenslauf, meine beglaubigten Zeugnisse sowie praktische Arbeitsproben. Über eine Einladung zu einem Gespräch oder Probearbeiten freue ich mich sehr.",
+    "Im angehängten PDF finden Sie Deckblatt, persönliches Motivationsschreiben, tabellarischen Lebenslauf, meine beglaubigten Zeugnisse sowie praktische Arbeitsproben. Über eine Einladung zu einem Gespräch oder Probearbeiten freue ich mich sehr.",
     "",
     "Mit freundlichen Grüßen",
     profile.fullName,

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "BewerbFlow — DIN 5008 Auto-Bewerbung Studio & Career SaaS";
+export const alt = "BewerbFlow — German Application Studio & Career SaaS";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -52,7 +52,7 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            DIN 5008 · EN / DE / AR
+            Pro A4 · EN / DE / AR
           </div>
         </div>
 
@@ -68,7 +68,7 @@ export default function OpenGraphImage() {
 
         {/* Bottom badges */}
         <div style={{ display: "flex", gap: "14px", alignItems: "center" }}>
-          {["Certificate OCR Vault", "DIN 5008 Live Studio", "< 4.5 MB PDF Compiler", "Safe Drip CRM"].map((pill) => (
+          {["Certificate OCR Vault", "German Letter Studio", "< 4.5 MB PDF Compiler", "Safe Drip CRM"].map((pill) => (
             <div
               key={pill}
               style={{

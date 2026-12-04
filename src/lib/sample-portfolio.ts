@@ -18,7 +18,7 @@ export interface TargetCompanyLead {
 export interface AuditFixItem {
   id: string;
   page: string;
-  category: "Grammar" | "DIN 5008" | "OCR Sync" | "Visual";
+  category: "Grammar" | "Letter Format" | "OCR Sync" | "Visual";
   before: string;
   after: string;
   impact: string;
@@ -51,7 +51,7 @@ export const SAMPLE_CANDIDATE = {
     { name: "Französisch", level: "A2" },
   ],
   attachments: [
-    "Motivationsschreiben (DIN 5008)",
+    "Motivationsschreiben (Anschreiben)",
     "Tabellarischer Lebenslauf",
     "OFPPT Qualifikationsdiplom & Notenaufstellung (beglaubigt)",
     "Bescheinigung Weiterbildung ISTA Inezgane (2025/2026)",
@@ -126,9 +126,9 @@ export const AUDIT_FIXES: AuditFixItem[] = [
   {
     id: "fix-din",
     page: "Page 2 · Motivationsschreiben",
-    category: "DIN 5008",
+    category: "Letter Format",
     before: "Generic 'Sehr geehrte Damen und Herren' + orphan '.' + missing recipient block",
-    after: "Full DIN 5008 header + named contact ('Sehr geehrte Frau Bergmann,') + company tailoring",
+    after: "Full German business header + named contact ('Sehr geehrte Frau Bergmann,') + company tailoring",
     impact: "Reads like an authentic, personally researched German business letter",
   },
   {
@@ -198,7 +198,7 @@ export const LANDING_GENERIC_CANDIDATE = {
     { name: "Französisch", level: "Grundkenntnisse" },
   ],
   attachments: [
-    "Motivationsschreiben (DIN 5008)",
+    "Motivationsschreiben (Anschreiben)",
     "Tabellarischer Lebenslauf",
     "Berufsabschluss & Notenübersicht (beglaubigt)",
     "Bescheinigung Technikerschule Nord (2025/2026)",
@@ -228,9 +228,9 @@ export const LANDING_GENERIC_AUDIT_FIXES: AuditFixItem[] = [
   {
     id: "landing-fix-din",
     page: "Page 2 · Motivationsschreiben",
-    category: "DIN 5008",
+    category: "Letter Format",
     before: "Generic 'Sehr geehrte Damen und Herren' + orphan '.' + missing recipient block",
-    after: "Full DIN 5008 header + named contact ('Sehr geehrte Frau Bergmann,') + company tailoring",
+    after: "Full German business header + named contact ('Sehr geehrte Frau Bergmann,') + company tailoring",
     impact: "Reads like an authentic, personally researched German business letter",
   },
   {

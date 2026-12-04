@@ -22,14 +22,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bewerbflow.app"),
   applicationName: "BewerbFlow",
   title: {
-    default: "BewerbFlow — DIN 5008 Auto-Bewerbung Studio & Motivationsschreiben SaaS",
+    default: "BewerbFlow — German Application Studio & Cover Letter SaaS",
     template: "%s | BewerbFlow",
   },
   description:
-    "Transform AutoAzubi leads and certificates into flawless German DIN 5008 Motivationsschreiben, Lebensläufe, Arbeitsproben, and compressed PDF application bundles.",
+    "Transform AutoAzubi leads and certificates into flawless German cover letters, CVs, work portfolios, and compressed PDF application bundles.",
   keywords: [
     "BewerbFlow",
-    "DIN 5008",
+    "German Application Studio",
     "Motivationsschreiben",
     "Lebenslauf",
     "Ausbildung Bewerbung",
@@ -37,17 +37,17 @@ export const metadata: Metadata = {
     "Bewerbung PDF",
   ],
   openGraph: {
-    title: "BewerbFlow — DIN 5008 Auto-Bewerbung Studio",
+    title: "BewerbFlow — German Application Studio",
     description:
-      "Turn raw certificates and AutoAzubi leads into tailored DIN 5008 Motivationsschreiben, CVs, and < 4.5 MB PDF bundles.",
+      "Turn raw certificates and AutoAzubi leads into tailored German cover letters, CVs, and < 4.5 MB PDF bundles.",
     siteName: "BewerbFlow",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "BewerbFlow — DIN 5008 Auto-Bewerbung Studio",
+    title: "BewerbFlow — German Application Studio",
     description:
-      "Grounded DIN 5008 Motivationsschreiben, Lebenslauf OCR Vault, and staggered outreach.",
+      "Verified cover letters, CV OCR Vault, and staggered outreach.",
   },
 };
 

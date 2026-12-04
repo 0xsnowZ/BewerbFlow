@@ -68,7 +68,7 @@ export function AboutView() {
                   className="inline-flex items-center gap-1 rounded-full bg-[#bfd58f]/20 px-2.5 py-1 text-[10.5px] font-bold text-[#bfd58f]"
                   dir="ltr"
                 >
-                  <Sparkles className="h-3 w-3" /> DIN 5008
+                  <Sparkles className="h-3 w-3" /> Pro A4
                 </span>
               </div>
 

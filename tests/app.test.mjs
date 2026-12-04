@@ -112,6 +112,7 @@ test("BewerbFlow - landing page uses generic demo data and single unauthenticate
   const i18nSrc = fs.readFileSync(path.join(rootDir, "src/lib/i18n/translations.ts"), "utf8");
   assert.ok(!i18nSrc.includes("Youssef"), "Public translations must use generic sample names");
   assert.ok(!i18nSrc.includes("يوسف"), "Arabic translations must use generic sample names");
+  assert.ok(!/DIN.?5008/i.test(i18nSrc), "User-facing translations must avoid technical DIN 5008 jargon");
 
   const navbarSrc = fs.readFileSync(path.join(rootDir, "src/components/landing/Navbar.tsx"), "utf8");
   assert.ok(

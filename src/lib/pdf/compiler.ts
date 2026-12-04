@@ -105,7 +105,7 @@ export async function compileApplicationPdfBundle({
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(toWinAnsiSafe(`Bewerbung - ${profile.fullName} - ${payload.lead.company}`));
   pdfDoc.setAuthor(toWinAnsiSafe(profile.fullName));
-  pdfDoc.setCreator("BewerbFlow DIN 5008 Engine");
+  pdfDoc.setCreator("BewerbFlow German Application Studio");
 
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
@@ -231,7 +231,7 @@ export async function compileApplicationPdfBundle({
     });
     page.drawText("ANLAGENVERZEICHNIS", { x: MARGIN_X, y: 215, size: 9, font: fontBold, color: mute });
     const attachmentLabels = [
-      payload.sections.anschreibe ? "- Motivationsschreiben (DIN 5008)" : "",
+      payload.sections.anschreibe ? "- Motivationsschreiben (Anschreiben)" : "",
       payload.sections.lebenslauf ? "- Tabellarischer Lebenslauf" : "",
       ...activeCertificates.map((c) => `- ${c.originalName}`),
       payload.sections.arbeitsproben ? "- Arbeitsproben & Praxiseinblicke" : "",
