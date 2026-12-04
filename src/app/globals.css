@@ -124,6 +124,8 @@ body {
   vertical-align: middle;
   position: relative;
   overflow: hidden;
+  cursor: pointer;
+  will-change: transform;
   background: repeating-linear-gradient(
       90deg,
       rgba(255, 255, 255, 0.14) 0px,
@@ -139,6 +141,15 @@ body {
     inset 0 -3px 6px rgba(90, 40, 15, 0.22);
 }
 
+.hero-fluted-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 70% 60%, rgba(78, 162, 200, 0.35), transparent 52%),
+    radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.32), transparent 48%);
+  pointer-events: none;
+}
+
 .hero-sage-pill {
   display: inline-flex;
   align-items: center;
@@ -147,6 +158,8 @@ body {
   border-radius: 999px;
   padding: clamp(5px, 0.6vw, 8px) clamp(7px, 0.7vw, 10px) clamp(5px, 0.6vw, 8px) clamp(16px, 1.8vw, 26px);
   vertical-align: middle;
+  cursor: pointer;
+  will-change: transform;
   box-shadow: 0 14px 26px -10px rgba(60, 100, 30, 0.32),
     0 5px 10px -2px rgba(60, 100, 30, 0.15),
     inset 0 2px 1px rgba(255, 255, 255, 0.55),
@@ -163,18 +176,150 @@ body {
   border-radius: 50%;
   flex-shrink: 0;
   position: relative;
+  overflow: hidden;
+  will-change: transform;
   background: radial-gradient(
-    circle at 50% 48%,
-    #d2ea93 0%,
-    #9ec160 22%,
-    #587f2b 44%,
-    #779e43 66%,
-    #b7d27c 84%,
-    #5c7838 100%
+    circle at 38% 36%,
+    #d7f08c 0%,
+    #8fb852 38%,
+    #4a6e22 100%
   );
   box-shadow: 0 6px 12px -2px rgba(48, 82, 22, 0.42),
     inset 0 2px 3px rgba(255, 255, 255, 0.4),
     inset 0 -3px 5px rgba(35, 65, 14, 0.42);
+}
+
+.hero-sage-pill .orb::after {
+  content: "";
+  position: absolute;
+  width: 34%;
+  height: 34%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 32% 30%, #d4ee8b, #5c7b30);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+}
+
+/* ============ SHOWCASE STAGE & FLOATING SPHERES ============ */
+.showcase-stage {
+  background: radial-gradient(circle at 25% 30%, #a78bd9 0%, #8163c6 25%, transparent 50%),
+    radial-gradient(circle at 70% 25%, #ffe066 0%, #f2a03b 25%, transparent 50%),
+    radial-gradient(circle at 75% 75%, #f4d4a6 0%, #c9a576 25%, transparent 50%),
+    radial-gradient(circle at 25% 80%, #e83a4d 0%, #b72030 25%, transparent 50%),
+    radial-gradient(circle at 55% 50%, #b0dcec 0%, #7bafce 25%, transparent 50%),
+    radial-gradient(circle at 85% 50%, #f2c29a 0%, #d89668 25%, transparent 50%),
+    radial-gradient(circle at 15% 50%, #fff5dc 0%, #e0d4b0 25%, transparent 50%),
+    linear-gradient(160deg, #e8e0ce 0%, #c8b89e 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -4px 10px rgba(80, 40, 20, 0.16);
+}
+
+@keyframes bfOrbFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -10px, 0) rotate(3deg);
+  }
+}
+
+@keyframes bfOrbFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-7px, 9px, 0) rotate(-3deg);
+  }
+}
+
+.showcase-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, translate;
+  transition: translate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 18px 34px -10px rgba(30, 18, 8, 0.36);
+}
+
+.showcase-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.62) 0%, transparent 36%);
+}
+
+.showcase-orb.orb-1 {
+  width: 112px;
+  aspect-ratio: 1;
+  left: 3%;
+  top: 4%;
+  background: radial-gradient(circle at 35% 30%, #c7a6f7, #8b5bd9 60%, #5e3da0);
+  animation: bfOrbFloatA 6.4s ease-in-out infinite;
+}
+
+.showcase-orb.orb-2 {
+  width: 82px;
+  aspect-ratio: 1;
+  right: 5%;
+  top: 6%;
+  background: radial-gradient(circle at 35% 30%, #ffe078, #e0a82e 60%, #966d14);
+  animation: bfOrbFloatB 7.2s ease-in-out infinite;
+}
+
+.showcase-orb.orb-3 {
+  width: 128px;
+  aspect-ratio: 1;
+  right: -2%;
+  top: 38%;
+  background: radial-gradient(circle at 35% 30%, #f8d6a6, #c99368 60%, #8a5f32);
+  animation: bfOrbFloatA 8.1s ease-in-out 0.4s infinite;
+}
+
+.showcase-orb.orb-4 {
+  width: 72px;
+  aspect-ratio: 1;
+  left: 2%;
+  top: 45%;
+  background: radial-gradient(circle at 35% 30%, #ffe3d6, #f09b7c 60%, #b85a35);
+  animation: bfOrbFloatB 6.8s ease-in-out 0.6s infinite;
+}
+
+.showcase-orb.orb-5 {
+  width: 98px;
+  aspect-ratio: 1;
+  left: 4%;
+  bottom: 4%;
+  background: radial-gradient(circle at 35% 30%, #ff7565, #c82938 60%, #8a0e1e);
+  animation: bfOrbFloatA 7.6s ease-in-out 0.2s infinite;
+}
+
+.showcase-orb.orb-6 {
+  width: 74px;
+  aspect-ratio: 1;
+  right: 12%;
+  bottom: 26%;
+  background: radial-gradient(circle at 35% 30%, #b5e3f2, #6fa8c3 60%, #3d6f88);
+  animation: bfOrbFloatB 5.9s ease-in-out 0.8s infinite;
+}
+
+.showcase-orb.orb-7 {
+  width: 82px;
+  aspect-ratio: 1;
+  right: 4%;
+  bottom: 4%;
+  background: radial-gradient(circle at 35% 30%, #fff0dc, #d4bc92 60%, #8a7050);
+  animation: bfOrbFloatA 7.4s ease-in-out 1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-orb {
+    animation: none !important;
+  }
 }
 
 .tactile-card {

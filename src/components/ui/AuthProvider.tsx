@@ -27,8 +27,8 @@ const AuthContext = createContext<AuthContextValue>({
   loading: true,
   googleConfigured: false,
   demoEnabled: true,
-  refreshUser: async () => {},
-  logout: async () => {},
+  refreshUser: async () => { },
+  logout: async () => { },
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setGoogleConfigured(Boolean(data.googleConfigured));
         setDemoEnabled(data.demoEnabled !== false);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => { });
     setUser(null);
     window.location.replace(new URL("/login", window.location.origin).toString());
   }, []);

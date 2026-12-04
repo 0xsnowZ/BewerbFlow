@@ -235,9 +235,20 @@ export function LandingView() {
                 </div>
               </div>
 
-              {/* Right Live A4 Sheet Stage */}
-              <div className="rounded-2xl border border-[#dad6c9]/80 bg-[#efede8] p-3 sm:p-5">
-                <div className="mx-auto max-w-[540px]">
+              {/* Right Live A4 Sheet Stage with Moving Ambient Spheres Behind Paper */}
+              <div
+                id="paperStage"
+                className="showcase-stage relative overflow-hidden rounded-2xl border border-[#dad6c9]/80 p-5 sm:p-8 md:p-10"
+              >
+                <div className="showcase-orb orb-1" aria-hidden="true" />
+                <div className="showcase-orb orb-2" aria-hidden="true" />
+                <div className="showcase-orb orb-3" aria-hidden="true" />
+                <div className="showcase-orb orb-4" aria-hidden="true" />
+                <div className="showcase-orb orb-5" aria-hidden="true" />
+                <div className="showcase-orb orb-6" aria-hidden="true" />
+                <div className="showcase-orb orb-7" aria-hidden="true" />
+
+                <div className="relative z-10 mx-auto max-w-[490px] shadow-2xl">
                   <Din5008PreviewSheet
                     activeTab={activeTab}
                     lead={currentLead}

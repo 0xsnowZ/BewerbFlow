@@ -85,6 +85,8 @@ test("BewerbFlow - bespoke brand logo, favicon, OpenGraph card & vector assets e
   const motionSrc = fs.readFileSync(path.join(rootDir, "src/components/ui/MotionChoreographer.tsx"), "utf8");
   assert.ok(!motionSrc.includes("repeat: -1"), "MotionChoreographer must stay calm with no endless loops");
   assert.ok(!motionSrc.includes("requestAnimationFrame"), "MotionChoreographer must not run idle rAF tilt loops");
+  assert.ok(motionSrc.includes("#inlineImg") && motionSrc.includes("#ideaPill"), "MotionChoreographer must animate hero pill hovers");
+  assert.ok(motionSrc.includes("#paperStage"), "MotionChoreographer must animate backdrop sphere parallax");
   const cssSrc = fs.readFileSync(path.join(rootDir, "src/app/globals.css"), "utf8");
   assert.ok(cssSrc.includes(":focus-visible"), "globals.css must style focus-visible outlines");
   assert.ok(cssSrc.includes(".pb-mobile-dock"), "globals.css must reserve mobile bottom dock safe area");
@@ -110,6 +112,7 @@ test("BewerbFlow - landing page uses generic demo data and single unauthenticate
   assert.ok(!landingSrc.includes("sphere sp-"), "LandingView must not render overlapping spheres");
   assert.ok(landingSrc.includes("hero-fluted-pill"), "LandingView hero must render sculptural fluted pill");
   assert.ok(landingSrc.includes("hero-sage-pill"), "LandingView hero must render sage concentric orb pill");
+  assert.ok(landingSrc.includes("showcase-orb orb-7"), "LandingView must render ambient moving spheres behind A4 sheet");
   assert.ok(!landingSrc.includes("mini-well"), "LandingView cards must use flat single-layer cards without nested gray wells");
   assert.ok(landingSrc.includes("LANDING_GENERIC_CANDIDATE"), "LandingView must pass generic showcase profile");
   assert.ok(landingSrc.includes("LANDING_GENERIC_AUDIT_FIXES"), "LandingView modal must use generic audit items");

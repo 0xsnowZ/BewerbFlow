@@ -16,6 +16,8 @@ export function MotionChoreographer({ children }: { children: React.ReactNode })
       const root = rootRef.current;
       if (!root) return;
 
+      const cleanups: Array<() => void> = [];
+
       const ctx = gsap.context(() => {
         const hasLandingHero = Boolean(root.querySelector(".line-1"));
 
@@ -58,6 +60,69 @@ export function MotionChoreographer({ children }: { children: React.ReactNode })
           }
         } else if (root.querySelector(".bf-nav")) {
           gsap.to(".bf-nav", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" });
+        }
+
+        // Tactile hover micro-interactions matching inspired design (#inlineImg & #ideaPill)
+        const inlineImg = root.querySelector<HTMLElement>("#inlineImg");
+        if (inlineImg) {
+          const onEnter = () => {
+            gsap.to(inlineImg, { scale: 1.08, rotation: 4, duration: 0.4, ease: "back.out(1.6)" });
+          };
+          const onLeave = () => {
+            gsap.to(inlineImg, { scale: 1, rotation: 0, duration: 0.6, ease: "elastic.out(1, 0.6)" });
+          };
+          inlineImg.addEventListener("mouseenter", onEnter);
+          inlineImg.addEventListener("mouseleave", onLeave);
+          cleanups.push(() => {
+            inlineImg.removeEventListener("mouseenter", onEnter);
+            inlineImg.removeEventListener("mouseleave", onLeave);
+          });
+        }
+
+        const ideaPill = root.querySelector<HTMLElement>("#ideaPill");
+        if (ideaPill) {
+          const orb = ideaPill.querySelector<HTMLElement>(".orb");
+          const onEnter = () => {
+            gsap.to(ideaPill, { scale: 1.06, rotation: -3, duration: 0.4, ease: "back.out(1.6)" });
+            if (orb) {
+              gsap.to(orb, { rotation: "+=360", duration: 0.8, ease: "power2.inOut" });
+            }
+          };
+          const onLeave = () => {
+            gsap.to(ideaPill, { scale: 1, rotation: 0, duration: 0.6, ease: "elastic.out(1, 0.6)" });
+          };
+          ideaPill.addEventListener("mouseenter", onEnter);
+          ideaPill.addEventListener("mouseleave", onLeave);
+          cleanups.push(() => {
+            ideaPill.removeEventListener("mouseenter", onEnter);
+            ideaPill.removeEventListener("mouseleave", onLeave);
+          });
+        }
+
+        // Mouse parallax on floating spheres behind the A4 paper (composes cleanly via CSS `translate`)
+        const stage = root.querySelector<HTMLElement>("#paperStage");
+        if (stage) {
+          const orbs = Array.from(stage.querySelectorAll<HTMLElement>(".showcase-orb"));
+          const onMove = (e: MouseEvent) => {
+            const rect = stage.getBoundingClientRect();
+            const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+            orbs.forEach((sp, i) => {
+              const depth = 12 + (i % 3) * 7;
+              sp.style.translate = `${(nx * depth).toFixed(1)}px ${(ny * depth).toFixed(1)}px`;
+            });
+          };
+          const onLeave = () => {
+            orbs.forEach((sp) => {
+              sp.style.translate = "0px 0px";
+            });
+          };
+          stage.addEventListener("mousemove", onMove);
+          stage.addEventListener("mouseleave", onLeave);
+          cleanups.push(() => {
+            stage.removeEventListener("mousemove", onMove);
+            stage.removeEventListener("mouseleave", onLeave);
+          });
         }
 
         if (root.querySelector(".features-head")) {
@@ -117,7 +182,10 @@ export function MotionChoreographer({ children }: { children: React.ReactNode })
         }
       }, rootRef);
 
-      return () => ctx.revert();
+      return () => {
+        cleanups.forEach((fn) => fn());
+        ctx.revert();
+      };
     });
 
     return () => {

@@ -154,9 +154,8 @@ export function AuthCard({
                   setMode("login");
                   setErrorMsg("");
                 }}
-                className={`cursor-pointer rounded-full py-2 text-[12.5px] font-semibold transition ${
-                  mode === "login" ? "bg-[#0d0d10] text-white" : "text-[#5c5a54] hover:text-[#0d0d10]"
-                }`}
+                className={`cursor-pointer rounded-full py-2 text-[12.5px] font-semibold transition ${mode === "login" ? "bg-[#0d0d10] text-white" : "text-[#5c5a54] hover:text-[#0d0d10]"
+                  }`}
               >
                 {at.tabLogin}
               </button>
@@ -166,9 +165,8 @@ export function AuthCard({
                   setMode("register");
                   setErrorMsg("");
                 }}
-                className={`cursor-pointer rounded-full py-2 text-[12.5px] font-semibold transition ${
-                  mode === "register" ? "bg-[#0d0d10] text-white" : "text-[#5c5a54] hover:text-[#0d0d10]"
-                }`}
+                className={`cursor-pointer rounded-full py-2 text-[12.5px] font-semibold transition ${mode === "register" ? "bg-[#0d0d10] text-white" : "text-[#5c5a54] hover:text-[#0d0d10]"
+                  }`}
               >
                 {at.tabRegister}
               </button>
