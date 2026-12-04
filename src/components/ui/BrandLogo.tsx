@@ -2,32 +2,36 @@
 
 import { useId } from "react";
 
-export type BrandMarkSurface = "obsidian" | "sage" | "paper";
+export type BrandMarkSurface = "bare" | "obsidian" | "sage" | "paper";
 
 interface BrandMarkProps {
   size?: number;
   surface?: BrandMarkSurface;
+  tone?: "dark" | "light";
   className?: string;
 }
 
 /**
- * Geometric BewerbFlow emblem: folded DIN 5008 A4 sheet + signature sage approval seal.
+ * Bespoke BewerbFlow BF monogram logo: architectural obsidian 'B' & chamfered 'F'
+ * interlocked with a multi-faceted folded sage origami paper wing.
  */
 export function BrandMark({
   size = 36,
-  surface = "obsidian",
+  surface = "bare",
+  tone = "dark",
   className = "",
 }: BrandMarkProps) {
   const uid = useId().replace(/:/g, "");
   const gradBgId = `bfBg-${uid}`;
-  const gradSageId = `bfSage-${uid}`;
+  const gradWingId = `bfWing-${uid}`;
 
-  const isLight = surface === "paper";
-  const isSage = surface === "sage";
-  const cutoutFill = isLight ? "#fafaf7" : isSage ? "#bfd58f" : "#0d0d10";
-  const sheetFill = isLight ? "#0d0d10" : "#fafaf7";
-  const foldFill = isLight ? "#3a3a40" : "#dad6c9";
-  const barFill = isLight ? "#fafaf7" : "#0d0d10";
+  const onDarkContainer = surface === "obsidian" || (surface === "bare" && tone === "light");
+  const primaryFill = onDarkContainer ? "#fafaf7" : "#0d0d10";
+  const wingShadow = "#556e32";
+  const wingMid = "#83a356";
+
+  const showTile = surface !== "bare";
+  const tileBorderStroke = surface === "paper" ? "#dad6c9" : "#ffffff";
 
   return (
     <svg
@@ -40,61 +44,57 @@ export function BrandMark({
     >
       <defs>
         <linearGradient id={gradBgId} x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={isSage ? "#cce39b" : isLight ? "#ffffff" : "#1d1d22"} />
-          <stop offset="100%" stopColor={isSage ? "#a3c267" : isLight ? "#efede8" : "#0d0d10"} />
+          <stop
+            offset="0%"
+            stopColor={surface === "sage" ? "#d0e69e" : surface === "paper" ? "#ffffff" : "#1d1d22"}
+          />
+          <stop
+            offset="100%"
+            stopColor={surface === "sage" ? "#a9c96c" : surface === "paper" ? "#efede8" : "#0d0d10"}
+          />
         </linearGradient>
-        <radialGradient id={gradSageId} cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor="#d7f08c" />
-          <stop offset="60%" stopColor="#bfd58f" />
-          <stop offset="100%" stopColor="#5c7838" />
-        </radialGradient>
+        <linearGradient id={gradWingId} x1="20" y1="20" x2="35" y2="6.5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#a7c470" />
+          <stop offset="55%" stopColor="#bfd58f" />
+          <stop offset="100%" stopColor="#d4ea9f" />
+        </linearGradient>
       </defs>
 
-      <rect
-        x="1"
-        y="1"
-        width="38"
-        height="38"
-        rx="11"
-        fill={`url(#${gradBgId})`}
-      />
-      <rect
-        x="1.5"
-        y="1.5"
-        width="37"
-        height="37"
-        rx="10.5"
-        stroke={isLight ? "#dad6c9" : "#ffffff"}
-        strokeOpacity={isLight ? 1 : 0.14}
-      />
+      {showTile && (
+        <>
+          <rect x="1" y="1" width="38" height="38" rx="11" fill={`url(#${gradBgId})`} />
+          <rect
+            x="1.5"
+            y="1.5"
+            width="37"
+            height="37"
+            rx="10.5"
+            stroke={tileBorderStroke}
+            strokeOpacity={surface === "paper" ? 1 : 0.14}
+          />
+        </>
+      )}
 
-      {/* DIN 5008 Sheet with folded top-right dog-ear */}
-      <path
-        d="M11 7.5H21.2L26.5 12.8V29.5C26.5 30.6046 25.6046 31.5 24.5 31.5H11C9.89543 31.5 9 30.6046 9 29.5V9.5C9 8.39543 9.89543 7.5 11 7.5Z"
-        fill={sheetFill}
-      />
-      <path d="M21.2 7.5V12.8H26.5L21.2 7.5Z" fill={foldFill} />
+      <g transform={showTile ? "translate(20,20) scale(0.76) translate(-20,-20)" : undefined}>
+        {/* Architectural B letterform with crisp D-counters */}
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M5.5 6.5H13.0C17.0 6.5 19.0 8.8 19.0 12.2C19.0 14.9 17.8 16.6 16.3 17.6C18.3 18.8 19.7 20.9 19.7 24.3C19.7 29.9 16.9 33.5 12.5 33.5H5.5V6.5ZM10.1 10.6V16.1H12.5C14.2 10.6 14.9 11.7 14.9 13.3C14.9 15.0 14.2 16.1 12.5 16.1H10.1ZM10.1 21.3V28.9H13.1C15.1 28.9 15.8 27.4 15.8 25.1C15.8 22.8 15.0 21.3 13.1 21.3H10.1Z"
+          fill={primaryFill}
+        />
 
-      {/* Architectural typography lines */}
-      <rect x="12" y="13.5" width="7.2" height="2" rx="1" fill={barFill} fillOpacity="0.88" />
-      <rect x="12" y="17.5" width="11" height="2" rx="1" fill={barFill} fillOpacity="0.3" />
-      <rect x="12" y="21.5" width="7.5" height="2" rx="1" fill={barFill} fillOpacity="0.3" />
+        {/* Lower F stem & chamfered arm */}
+        <path
+          d="M20.2 20.8H32.2L28.4 25.0H24.8V29.0L20.2 33.5V20.8Z"
+          fill={primaryFill}
+        />
 
-      {/* Sage Approval Seal */}
-      <circle cx="27" cy="27" r="8.6" fill={cutoutFill} />
-      <circle
-        cx="27"
-        cy="27"
-        r="6.8"
-        fill={isSage ? "#0d0d10" : `url(#${gradSageId})`}
-      />
-      <path
-        d="M24 27.1L26.1 29.2L30.2 24.8"
-        stroke={isSage ? "#bfd58f" : "#0d0d10"}
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+        {/* Folded 3-facet Sage Origami Paper Wing */}
+        <path d="M20.2 20.0V11.6L25.4 6.5V12.6L20.2 20.0Z" fill={wingMid} />
+        <path d="M25.4 6.5H35.0L25.4 12.6V6.5Z" fill={wingShadow} />
+        <path d="M20.2 20.0L25.4 12.6L35.0 6.5L30.6 12.9L20.2 20.0Z" fill={`url(#${gradWingId})`} />
+      </g>
     </svg>
   );
 }
@@ -129,7 +129,8 @@ export function BrandLogo({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <BrandMark
         size={s.icon}
-        surface={onDarkBg ? "paper" : "obsidian"}
+        surface="bare"
+        tone={onDarkBg ? "light" : "dark"}
         className="shrink-0 transition-transform duration-300 group-hover:scale-105"
       />
       <span className="flex flex-col leading-none">

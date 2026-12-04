@@ -123,4 +123,21 @@ test("BewerbFlow - landing page uses generic demo data and single unauthenticate
   assert.ok(aboutSrc.includes("t.about"), "AboutView must render localized about content");
   const legacyDsSrc = fs.readFileSync(path.join(rootDir, "src/app/design-system/page.tsx"), "utf8");
   assert.ok(legacyDsSrc.includes('redirect("/about")'), "Legacy /design-system route must redirect to /about");
+
+  assert.ok(
+    fs.existsSync(path.join(rootDir, "src/components/ui/WorkspaceSteps.tsx")),
+    "WorkspaceSteps component must exist"
+  );
+  const authSrc = fs.readFileSync(path.join(rootDir, "src/components/auth/AuthCard.tsx"), "utf8");
+  assert.ok(authSrc.includes("showPassword"), "AuthCard must support password visibility toggle");
+  assert.ok(authSrc.includes("panelHighlights"), "AuthCard must include editorial split showcase panel");
+  const vaultSrc = fs.readFileSync(path.join(rootDir, "src/components/vault/VaultView.tsx"), "utf8");
+  assert.ok(vaultSrc.includes("WorkspaceSteps"), "VaultView must include WorkspaceSteps pipeline nav");
+  assert.ok(vaultSrc.includes("onDrop"), "VaultView must support drag-and-drop file upload");
+  const studioSrc = fs.readFileSync(path.join(rootDir, "src/components/studio/StudioView.tsx"), "utf8");
+  assert.ok(studioSrc.includes("LANDING_GENERIC_AUDIT_FIXES"), "StudioView must use generic audit items");
+  assert.ok(studioSrc.includes("leadFilter"), "StudioView must support target lead filtering");
+  const trackerSrc = fs.readFileSync(path.join(rootDir, "src/components/tracker/TrackerView.tsx"), "utf8");
+  assert.ok(trackerSrc.includes("kpiTotal"), "TrackerView must display pipeline telemetry KPIs");
+  assert.ok(trackerSrc.includes("searchQuery"), "TrackerView must support application search filter");
 });

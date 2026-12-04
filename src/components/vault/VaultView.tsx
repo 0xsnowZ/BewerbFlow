@@ -19,6 +19,7 @@ import {
 import { Navbar } from "@/components/landing/Navbar";
 import { FloatingToast } from "@/components/ui/FloatingToast";
 import { MobileWorkspaceNav } from "@/components/ui/MobileWorkspaceNav";
+import { WorkspaceSteps } from "@/components/ui/WorkspaceSteps";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { CandidateProfile, DocumentKind, VaultDocument } from "@/lib/schemas";
 import { TimelineDiagnostic } from "@/lib/ocr/extractor";
@@ -44,9 +45,25 @@ export function VaultView() {
   const [skillsText, setSkillsText] = useState("");
   const [uploadKind, setUploadKind] = useState<DocumentKind>("diploma");
   const [uploadCaption, setUploadCaption] = useState("");
+  const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const profileFields = [
+    profile?.fullName,
+    profile?.email,
+    profile?.phone,
+    profile?.address,
+    profile?.targetProfession,
+    profile?.germanCert,
+    profile?.vocationalDiploma,
+    profile?.internship,
+  ];
+  const filledCount = profileFields.filter((v) => typeof v === "string" && v.trim().length > 0).length;
+  const readinessPct = profile ? Math.round((filledCount / profileFields.length) * 100) : 0;
+  const includedDocsCount = documents.filter((d) => d.includeInBundle).length;
+  const warningDiagnosticsCount = diagnostics.filter((d) => d.severity === "warning").length;
 
   const applyVaultData = (data: {
     profile: CandidateProfile;
@@ -204,7 +221,9 @@ export function VaultView() {
       <Navbar activePath="/vault" />
 
       <main className="pb-mobile-dock relative z-10 mx-auto max-w-[1400px] px-4 pt-20 pb-20 sm:pt-24 md:px-8 md:pt-28">
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#dad6c9] pb-5">
+        <WorkspaceSteps currentStep="vault" />
+
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#dad6c9] pb-5">
           <div>
             <div className="eyebrow mb-2">{vt.eyebrow}</div>
             <h1 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#0d0d10] sm:text-[28px] md:text-[36px]">
@@ -230,9 +249,46 @@ export function VaultView() {
           </div>
         </header>
 
+        {/* Compact Vault Readiness Summary */}
+        <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl border border-[#dad6c9] bg-white/90 px-4 py-3 shadow-xs">
+            <div className="text-[11px] font-semibold text-[#5c5a54]">{vt.readinessLabel}</div>
+            <div className="mt-1 flex items-baseline gap-2" dir="ltr">
+              <span className="text-[22px] font-extrabold tracking-[-0.03em] text-[#0d0d10]">
+                {profile ? `${readinessPct}%` : "—"}
+              </span>
+              {profile && (
+                <span className="rounded-full bg-[#bfd58f]/65 px-2 py-0.5 text-[10px] font-bold text-[#22320e]">
+                  {filledCount}/{profileFields.length}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#dad6c9] bg-white/90 px-4 py-3 shadow-xs">
+            <div className="text-[11px] font-semibold text-[#5c5a54]">{vt.docsCountLabel}</div>
+            <div className="mt-1 text-[22px] font-extrabold tracking-[-0.03em] text-[#0d0d10]" dir="ltr">
+              {documents.length}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#dad6c9] bg-white/90 px-4 py-3 shadow-xs">
+            <div className="text-[11px] font-semibold text-[#5c5a54]">{vt.includedLabel}</div>
+            <div className="mt-1 text-[22px] font-extrabold tracking-[-0.03em] text-[#5c7838]" dir="ltr">
+              {includedDocsCount}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#dad6c9] bg-white/90 px-4 py-3 shadow-xs">
+            <div className="text-[11px] font-semibold text-[#5c5a54]">{vt.diagnosticsLabel}</div>
+            <div className="mt-1 flex items-center gap-2" dir="ltr">
+              <span className={`text-[22px] font-extrabold tracking-[-0.03em] ${warningDiagnosticsCount > 0 ? "text-amber-700" : "text-[#0d0d10]"}`}>
+                {diagnostics.length}
+              </span>
+            </div>
+          </div>
+        </section>
+
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-[1.05fr_1fr]">
           {/* LEFT: PROFILE FORM */}
-          <form onSubmit={handleSaveProfile} className="tactile-card space-y-4 p-6 md:p-7">
+          <form onSubmit={handleSaveProfile} className="tactile-card space-y-5 p-6 md:p-7">
             <div className="flex items-center justify-between">
               <h2 className="text-[19px] font-bold tracking-tight text-[#0d0d10]">
                 {vt.profileHeading}
@@ -246,52 +302,104 @@ export function VaultView() {
               </button>
             </div>
 
-            {profile && (
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {[
-                  { key: "fullName", label: vt.fields.fullName, span: false },
-                  { key: "birthDate", label: vt.fields.birthDate, span: false },
-                  { key: "email", label: vt.fields.email, span: false },
-                  { key: "phone", label: vt.fields.phone, span: false },
-                  { key: "address", label: vt.fields.address, span: false },
-                  { key: "drivingLicense", label: vt.fields.drivingLicense, span: false },
-                  { key: "targetProfession", label: vt.fields.targetProfession, span: true },
-                  { key: "germanCert", label: vt.fields.germanCert, span: true },
-                  { key: "vocationalDiploma", label: vt.fields.vocationalDiploma, span: true },
-                  { key: "activeContinuation", label: vt.fields.activeContinuation, span: true },
-                  { key: "internship", label: vt.fields.internship, span: true },
-                ].map((field) => (
-                  <label
-                    key={field.key}
-                    className={`flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d] ${field.span ? "sm:col-span-2" : ""
-                      }`}
-                  >
-                    <span>{field.label}</span>
-                    <input
-                      type="text"
-                      value={(profile[field.key as keyof CandidateProfile] as string) || ""}
-                      onChange={(e) =>
-                        setProfile({ ...profile, [field.key]: e.target.value })
-                      }
-                      className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] font-normal text-[#0d0d10] outline-none focus:border-[#0d0d10]"
-                    />
-                  </label>
-                ))}
+            {!profile ? (
+              <div className="space-y-3 py-2" aria-label={vt.loadingLabel}>
+                <div className="text-[12px] font-medium text-[#8a8780]">{vt.loadingLabel}</div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <div key={n} className="h-14 animate-pulse rounded-xl bg-[#f4f1ec]" />
+                  ))}
+                  <div className="h-14 animate-pulse rounded-xl bg-[#f4f1ec] sm:col-span-2" />
+                  <div className="h-14 animate-pulse rounded-xl bg-[#f4f1ec] sm:col-span-2" />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div>
+                  <div className="mb-3 border-b border-[#efede8] pb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a8780]">
+                    {vt.groupPersonal}
+                  </div>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    {[
+                      { key: "fullName", label: vt.fields.fullName },
+                      { key: "birthDate", label: vt.fields.birthDate },
+                      { key: "email", label: vt.fields.email },
+                      { key: "phone", label: vt.fields.phone },
+                      { key: "address", label: vt.fields.address },
+                      { key: "drivingLicense", label: vt.fields.drivingLicense },
+                    ].map((field) => (
+                      <label key={field.key} className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d]">
+                        <span>{field.label}</span>
+                        <input
+                          type="text"
+                          value={(profile[field.key as keyof CandidateProfile] as string) || ""}
+                          onChange={(e) => setProfile({ ...profile, [field.key]: e.target.value })}
+                          className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] font-normal text-[#0d0d10] outline-none transition focus:border-[#0d0d10] focus:bg-white"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
 
-                <label className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d] sm:col-span-2">
-                  <span>{vt.fields.skills}</span>
-                  <input
-                    type="text"
-                    value={skillsText}
-                    onChange={(e) => setSkillsText(e.target.value)}
-                    className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] font-normal text-[#0d0d10] outline-none focus:border-[#0d0d10]"
-                  />
-                </label>
+                <div>
+                  <div className="mb-3 border-b border-[#efede8] pb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a8780]">
+                    {vt.groupCareer}
+                  </div>
+                  <div className="grid grid-cols-1 gap-3.5">
+                    {[
+                      { key: "targetProfession", label: vt.fields.targetProfession },
+                      { key: "germanCert", label: vt.fields.germanCert },
+                    ].map((field) => (
+                      <label key={field.key} className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d]">
+                        <span>{field.label}</span>
+                        <input
+                          type="text"
+                          value={(profile[field.key as keyof CandidateProfile] as string) || ""}
+                          onChange={(e) => setProfile({ ...profile, [field.key]: e.target.value })}
+                          className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] font-normal text-[#0d0d10] outline-none transition focus:border-[#0d0d10] focus:bg-white"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-3 border-b border-[#efede8] pb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a8780]">
+                    {vt.groupExperience}
+                  </div>
+                  <div className="grid grid-cols-1 gap-3.5">
+                    {[
+                      { key: "vocationalDiploma", label: vt.fields.vocationalDiploma },
+                      { key: "activeContinuation", label: vt.fields.activeContinuation },
+                      { key: "internship", label: vt.fields.internship },
+                    ].map((field) => (
+                      <label key={field.key} className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d]">
+                        <span>{field.label}</span>
+                        <input
+                          type="text"
+                          value={(profile[field.key as keyof CandidateProfile] as string) || ""}
+                          onChange={(e) => setProfile({ ...profile, [field.key]: e.target.value })}
+                          className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] font-normal text-[#0d0d10] outline-none transition focus:border-[#0d0d10] focus:bg-white"
+                        />
+                      </label>
+                    ))}
+
+                    <label className="flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d]">
+                      <span>{vt.fields.skills}</span>
+                      <input
+                        type="text"
+                        value={skillsText}
+                        onChange={(e) => setSkillsText(e.target.value)}
+                        className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] font-normal text-[#0d0d10] outline-none transition focus:border-[#0d0d10] focus:bg-white"
+                      />
+                    </label>
+                  </div>
+                </div>
 
                 <button
                   type="submit"
                   disabled={saving || !profile}
-                  className="obsidian-pill mt-2 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 py-2.5 text-[13px] font-semibold disabled:opacity-50 sm:col-span-2 md:hidden"
+                  className="obsidian-pill mt-2 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 py-2.5 text-[13px] font-semibold disabled:opacity-50 md:hidden"
                 >
                   <Save className="h-4 w-4" /> {saving ? vt.savingBtn : vt.saveBtn}
                 </button>
@@ -353,7 +461,23 @@ export function VaultView() {
                 />
               </div>
 
-              <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#dad6c9] bg-[#f7f5f0] p-6 text-center transition hover:border-[#0d0d10]">
+              <label
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  handleUpload(e.dataTransfer.files);
+                }}
+                className={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition ${
+                  dragOver
+                    ? "border-[#5c7838] bg-[#bfd58f]/20"
+                    : "border-[#dad6c9] bg-[#f7f5f0] hover:border-[#0d0d10]"
+                }`}
+              >
                 <Upload className="h-6 w-6 text-[#5c7838]" />
                 <span className="mt-2 text-[13.5px] font-bold text-[#0d0d10]">
                   {uploading ? vt.dropUploading : vt.dropTitle}

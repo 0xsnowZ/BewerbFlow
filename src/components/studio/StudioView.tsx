@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
+  Copy,
   Download,
   FileCheck2,
   FileSpreadsheet,
   FolderUp,
   PencilLine,
   Printer,
+  Search,
   ShieldAlert,
   Sparkles,
   Wand2,
@@ -20,13 +22,14 @@ import { Navbar } from "@/components/landing/Navbar";
 import { Din5008PreviewSheet } from "@/components/studio/Din5008PreviewSheet";
 import { FloatingToast } from "@/components/ui/FloatingToast";
 import { MobileWorkspaceNav } from "@/components/ui/MobileWorkspaceNav";
+import { WorkspaceSteps } from "@/components/ui/WorkspaceSteps";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { evaluateApplicationQuality } from "@/lib/bewerbung/quality";
 import {
-  AUDIT_FIXES,
-  buildTailoredLetter,
+  buildGenericLandingLetter,
+  LANDING_GENERIC_AUDIT_FIXES,
+  LANDING_GENERIC_CANDIDATE,
   PacketTabId,
-  SAMPLE_CANDIDATE,
   SAMPLE_LEADS,
 } from "@/lib/sample-portfolio";
 import { ApplicationDraft, CandidateProfile, TargetLead, VaultDocument } from "@/lib/schemas";
@@ -55,6 +58,8 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
   });
 
   const [customFocus, setCustomFocus] = useState("");
+  const [leadFilter, setLeadFilter] = useState("");
+  const [vaultLoading, setVaultLoading] = useState(true);
   const [editingLetter, setEditingLetter] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<"quality" | "details">("quality");
   const [draftsByLead, setDraftsByLead] = useState<Record<string, ApplicationDraft>>({});
@@ -92,11 +97,18 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
           setSelectedLeadId(data.leads[0].id);
         }
       })
-      .catch(() => { });
+      .catch(() => { })
+      .finally(() => setVaultLoading(false));
   }, [router]);
 
   const selectedLead = leads.find((l) => l.id === selectedLeadId) || leads[0];
-  const fallbackDraft = buildTailoredLetter({
+  const filteredLeads = leads.filter((l) => {
+    const q = leadFilter.trim().toLowerCase();
+    if (!q) return true;
+    return `${l.company} ${l.city} ${l.sourcePortal}`.toLowerCase().includes(q);
+  });
+  const effectiveProfile = profile || LANDING_GENERIC_CANDIDATE;
+  const fallbackDraft = buildGenericLandingLetter({
     ...selectedLead,
     website: selectedLead.website || "",
     sourcePortal: selectedLead.sourcePortal || "AutoAzubi",
@@ -120,12 +132,28 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
   };
 
   const qualityReport = evaluateApplicationQuality({
-    profile: profile || SAMPLE_CANDIDATE,
+    profile: effectiveProfile,
     lead: selectedLead,
     draft: activeDraft,
     documents,
     bundleSizeBytes: bundleReport ? bundleReport.sizeKb * 1024 : undefined,
   });
+
+  const handleCopyLetter = async () => {
+    const text = [
+      activeDraft.subject,
+      "",
+      activeDraft.salutation,
+      "",
+      ...activeDraft.paragraphs,
+      "",
+      activeDraft.closing,
+    ].join("\n\n");
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      await navigator.clipboard.writeText(text).catch(() => {});
+      notify(st.copiedLetterMsg);
+    }
+  };
 
   const handleImportLeads = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -136,11 +164,11 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
       const res = await fetch("/api/leads/import", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) {
-        notify(`Importfehler: ${data.error}`);
+        notify(`${st.msgImportFailed}: ${data.error}`);
       } else {
         setLeads(data.leads);
         setSelectedLeadId(data.leads[0].id);
-        notify(`${data.count} AutoAzubi-Leads erfolgreich importiert!`);
+        notify(`${data.count} ${st.msgLeadsImported}`);
       }
     } finally {
       setImporting(false);
@@ -160,9 +188,9 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
         setDraftsByLead((prev) => ({ ...prev, [selectedLead.id]: data }));
         setShowRawMistakes(false);
         setActiveTab("anschreibe");
-        notify(`Entwurf generiert (${data.provider})`);
+        notify(`${st.msgDraftReady} (${data.provider})`);
       } else {
-        notify(`Fehler: ${data.error}`);
+        notify(`${st.msgImportFailed}: ${data.error}`);
       }
     } finally {
       setGenerating(false);
@@ -188,7 +216,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        notify(`PDF-Fehler: ${err.error || res.statusText}`);
+        notify(`${st.msgPdfFailed}: ${err.error || res.statusText}`);
         return;
       }
 
@@ -213,13 +241,13 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      notify(`PDF-Paket erstellt (${pages} Seiten · ${(sizeBytes / 1024).toFixed(0)} KB)`);
+      notify(`${st.msgPdfCompiled} (${pages} p · ${(sizeBytes / 1024).toFixed(0)} KB)`);
     } finally {
       setCompiling(false);
     }
   };
 
-  const activeName = profile?.fullName || SAMPLE_CANDIDATE.fullName;
+  const activeName = vaultLoading ? st.titleSuffix : `${effectiveProfile.fullName} · ${st.titleSuffix}`;
   const activeCertCount = documents.filter(
     (d) => d.kind !== "portrait" && d.kind !== "work_photo" && d.includeInBundle
   ).length;
@@ -229,12 +257,14 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
       <Navbar activePath="/studio" />
 
       <main className="pb-mobile-dock relative z-10 mx-auto max-w-[1440px] px-4 pt-20 pb-20 sm:pt-24 md:px-8 md:pt-28">
+        <WorkspaceSteps currentStep="studio" />
+
         {/* Top studio bar */}
         <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#dad6c9] pb-4 md:mb-6 md:pb-5">
           <div>
             <div className="eyebrow mb-1.5">{st.eyebrow}</div>
             <h1 className="text-[22px] font-extrabold tracking-[-0.03em] text-[#0d0d10] sm:text-[26px] md:text-[32px]">
-              {activeName} · {st.titleSuffix}
+              {activeName}
             </h1>
           </div>
 
@@ -341,26 +371,44 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                 </label>
               </div>
 
+              <div className="relative mb-2.5">
+                <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#8a8780]" />
+                <input
+                  type="text"
+                  value={leadFilter}
+                  onChange={(e) => setLeadFilter(e.target.value)}
+                  placeholder={st.filterLeadsPlaceholder}
+                  aria-label={st.filterLeadsPlaceholder}
+                  className="w-full rounded-xl border border-[#dad6c9] bg-[#f7f5f0] py-1.5 pe-3 ps-8 text-[12px] text-[#0d0d10] outline-none transition focus:border-[#0d0d10] focus:bg-white"
+                />
+              </div>
+
               <div className="max-h-60 space-y-2 overflow-y-auto pe-1">
-                {leads.map((lead) => {
-                  const active = lead.id === selectedLead.id;
-                  return (
-                    <button
-                      key={lead.id}
-                      type="button"
-                      onClick={() => setSelectedLeadId(lead.id)}
-                      className={`w-full cursor-pointer rounded-2xl border p-3 text-start transition ${active
-                        ? "border-[#0d0d10] bg-[#0d0d10] text-white"
-                        : "border-[#dad6c9] bg-[#f7f5f0] text-[#0d0d10] hover:border-[#8a8780]"
-                        }`}
-                    >
-                      <div className="truncate text-[13px] font-bold" dir="ltr">{lead.company}</div>
-                      <div className={`mt-0.5 truncate text-[11px] ${active ? "text-white/75" : "text-[#5c5a54]"}`} dir="ltr">
-                        {[lead.plz, lead.city].filter(Boolean).join(" ")} · {lead.sourcePortal}
-                      </div>
-                    </button>
-                  );
-                })}
+                {filteredLeads.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#dad6c9] p-3 text-center text-[11.5px] text-[#8a8780]">
+                    {st.noLeadsMatch}
+                  </div>
+                ) : (
+                  filteredLeads.map((lead) => {
+                    const active = lead.id === selectedLead.id;
+                    return (
+                      <button
+                        key={lead.id}
+                        type="button"
+                        onClick={() => setSelectedLeadId(lead.id)}
+                        className={`w-full cursor-pointer rounded-2xl border p-3 text-start transition ${active
+                          ? "border-[#0d0d10] bg-[#0d0d10] text-white"
+                          : "border-[#dad6c9] bg-[#f7f5f0] text-[#0d0d10] hover:border-[#8a8780]"
+                          }`}
+                      >
+                        <div className="truncate text-[13px] font-bold" dir="ltr">{lead.company}</div>
+                        <div className={`mt-0.5 truncate text-[11px] ${active ? "text-white/75" : "text-[#5c5a54]"}`} dir="ltr">
+                          {[lead.plz, lead.city].filter(Boolean).join(" ")} · {lead.sourcePortal}
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
 
@@ -479,10 +527,30 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
 
           {/* CENTER LIVE A4 PAPER */}
           <section className="order-first mx-auto w-full max-w-[720px] lg:order-none">
+            <div className="no-print mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#dad6c9] bg-white/85 px-3.5 py-2 text-[11.5px] shadow-xs">
+              <span className="font-semibold text-[#5c5a54]" dir="ltr">
+                {st.docStageLabel}
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-[#f7f5f0] px-2.5 py-0.5 font-semibold text-[#0d0d10]" dir="ltr">
+                  {qualityReport.wordCount} {st.wordsSuffix}
+                </span>
+                {activeTab === "anschreibe" && (
+                  <button
+                    type="button"
+                    onClick={handleCopyLetter}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#dad6c9] bg-white px-2.5 py-0.5 font-semibold text-[#0d0d10] transition hover:border-[#0d0d10]"
+                  >
+                    <Copy className="h-3 w-3 text-[#5c7838]" />
+                    <span>{st.copyLetterBtn}</span>
+                  </button>
+                )}
+              </div>
+            </div>
             <Din5008PreviewSheet
               activeTab={activeTab}
               lead={selectedLead}
-              profile={profile}
+              profile={effectiveProfile}
               documents={documents}
               customDraft={activeDraft}
               showRawMistakes={showRawMistakes}
@@ -630,7 +698,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                     <span>{st.auditHighlightsTitle}</span>
                   </div>
                   <div className="space-y-2.5">
-                    {AUDIT_FIXES.slice(0, 4).map((item) => (
+                    {LANDING_GENERIC_AUDIT_FIXES.slice(0, 4).map((item) => (
                       <div key={item.id} className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] p-3 text-[11.5px]" dir="ltr">
                         <div className="font-bold text-[#0d0d10]">{item.page}</div>
                         <div className="mt-1 text-[#5c5a54]">

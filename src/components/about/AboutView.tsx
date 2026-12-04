@@ -249,14 +249,24 @@ export function AboutView() {
                 <p className="mt-0.5 text-[12.5px] text-[#5c5a54]">{a.brandDesc}</p>
               </div>
             </div>
-            <a
-              href="/brand/bewerbflow-mark.svg"
-              download="bewerbflow-mark.svg"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12px] font-semibold text-[#0d0d10] no-underline transition hover:border-[#0d0d10]"
-            >
-              <Download className="h-3.5 w-3.5 text-[#5c7838]" />
-              <span>{a.downloadMarkSvg}</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href="/brand/bewerbflow-mark.svg"
+                download="bewerbflow-mark.svg"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12px] font-semibold text-[#0d0d10] no-underline transition hover:border-[#0d0d10]"
+              >
+                <Download className="h-3.5 w-3.5 text-[#5c7838]" />
+                <span>{a.downloadMarkSvg}</span>
+              </a>
+              <a
+                href="/brand/bewerbflow-wordmark.svg"
+                download="bewerbflow-wordmark.svg"
+                className="obsidian-pill inline-flex items-center gap-1.5 px-4 py-2 text-[12px] font-semibold no-underline"
+              >
+                <Download className="h-3.5 w-3.5 text-[#bfd58f]" />
+                <span>Wordmark SVG</span>
+              </a>
+            </div>
           </div>
         </section>
 
