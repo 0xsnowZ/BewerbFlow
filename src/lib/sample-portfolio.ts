@@ -171,3 +171,105 @@ export function buildTailoredLetter(lead: TargetCompanyLead) {
       "Über eine Einladung zu einem persönlichen oder digitalen Vorstellungsgespräch sowie auf Wunsch ein Probearbeiten freue ich mich sehr.",
   };
 }
+
+export const LANDING_GENERIC_CANDIDATE = {
+  fullName: "Lukas Weber",
+  birthDate: "14.05.2003",
+  birthPlace: "Musterstadt / Deutschland",
+  nationality: "Deutsch",
+  address: "Beispielweg 14, 20095 Hamburg",
+  email: "lukas.weber@example.de",
+  phone: "+49 170 5550194",
+  drivingLicense: "Klasse B",
+  targetProfession: "Anlagenmechaniker für Sanitär-, Heizungs- und Klimatechnik (2027)",
+  germanCert: "telc Deutsch B2 (Sehr gut bestanden · Lesen & Hören 100%)",
+  vocationalDiploma: "Berufsfachschule Technik: Kälte- und Klimatechnik (Juni 2025 · Note 1,7)",
+  activeContinuation: "Techniker für gewerbliche Kälte- und Klimatechnik (1. Jahr · Technikerschule Nord, seit 09.2025)",
+  internship: "Nordklima Technik GmbH | Hamburg (07.2025 – 09.2025) — Installation, Inbetriebnahme, Wartung & Fehlersuche",
+  skills: [
+    "Kälte- und Klimaanlagen-Montage",
+    "Fehlersuche & Instandhaltung",
+    "Kälteschaltpläne & Regelungstechnik",
+    "Handwerkliches Geschick & Teamarbeit",
+  ],
+  languages: [
+    { name: "Deutsch", level: "B2 / Fließend" },
+    { name: "Englisch", level: "B2" },
+    { name: "Französisch", level: "Grundkenntnisse" },
+  ],
+  attachments: [
+    "Motivationsschreiben (DIN 5008)",
+    "Tabellarischer Lebenslauf",
+    "Berufsabschluss & Notenübersicht (beglaubigt)",
+    "Bescheinigung Technikerschule Nord (2025/2026)",
+    "Praktikumsbescheinigung Nordklima Technik GmbH",
+    "Sprachzertifikat Deutsch B2",
+    "Arbeitsproben (Montage & Kältetechnik)",
+  ],
+};
+
+export const LANDING_GENERIC_AUDIT_FIXES: AuditFixItem[] = [
+  {
+    id: "landing-fix-role",
+    page: "Page 1 · Deckblatt",
+    category: "Grammar",
+    before: "Ausbildung Als Anlagenmechaniker und Sanitär, Heizung, und Klimatechniker",
+    after: "Ausbildung als Anlagenmechaniker für Sanitär-, Heizungs- und Klimatechnik",
+    impact: "Canonical IHK/HWK profession title & proper comma rules",
+  },
+  {
+    id: "landing-fix-labels",
+    page: "Page 1 · Deckblatt",
+    category: "Visual",
+    before: "Anchreiben · lebnslauf · zeugnisse · kontakt · stray watermark overlay",
+    after: "Anschreiben · Lebenslauf · Zeugnisse · Arbeitsproben · clean studio frame",
+    impact: "Eliminates typos and stray overlay artifacts on first impression",
+  },
+  {
+    id: "landing-fix-din",
+    page: "Page 2 · Motivationsschreiben",
+    category: "DIN 5008",
+    before: "Generic 'Sehr geehrte Damen und Herren' + orphan '.' + missing recipient block",
+    after: "Full DIN 5008 header + named contact ('Sehr geehrte Frau Bergmann,') + company tailoring",
+    impact: "Reads like an authentic, personally researched German business letter",
+  },
+  {
+    id: "landing-fix-cv-typo",
+    page: "Page 3 · Lebenslauf",
+    category: "Grammar",
+    before: "Handwerkliches geschic · Ausbildunzum · Musterstadt,, Nord · klasse B · LANGUAGES",
+    after: "Handwerkliches Geschick · Ausbildung zum · Musterstadt, Nord · Klasse B · Sprachkenntnisse",
+    impact: "Zero cut-off strings or inconsistent section languages",
+  },
+  {
+    id: "landing-fix-ocr-sync",
+    page: "Pages 4–9 · OCR Sync",
+    category: "OCR Sync",
+    before: "Active 2025/2026 training certificate (Page 6) missing from Page 3 CV timeline",
+    after: "Automatically synced Technikerschule 2025/2026 & closed prior transition gap",
+    impact: "Closes timeline gaps automatically from uploaded certificates",
+  },
+  {
+    id: "landing-fix-photos",
+    page: "Page 10 · Arbeitsproben",
+    category: "Visual",
+    before: "Unframed 'bilder von der Arbeit' collage without equipment labels",
+    after: "Structured 'Arbeitsproben & Praxiseinblicke' grid with technical captions & PPE badges",
+    impact: "Turns field photos into verifiable proof of hands-on competence",
+  },
+];
+
+export function buildGenericLandingLetter(lead: TargetCompanyLead) {
+  const cleanRole = lead.jobTitle.replace(/\s*\(m\/w\/d\)\s*/i, "").trim();
+  return {
+    subject: `Bewerbung um eine ${cleanRole.toLowerCase().includes("ausbildung") ? cleanRole : `Ausbildung als ${cleanRole}`} zum Start 2027`,
+    salutation: lead.salutation,
+    paragraphs: [
+      `für ${lead.specialtyNote} bei ${lead.company} in ${lead.city} bringe ich genau die Mischung aus Kältetechnik-Vorbildung und Baustellenpraxis mit, die Ihr Team im Arbeitsalltag sofort entlastet. Mit meinem Abschluss der Berufsfachschule Technik im Bereich Kälte- und Klimatechnik (Note 1,7) sowie meiner laufenden Weiterbildung zum Techniker für gewerbliche Kältetechnik möchte ich meine Ausbildung 2027 gezielt in Ihrem Betrieb beginnen.`,
+      `Während meines Betriebspraktikums bei der Nordklima Technik GmbH in Hamburg habe ich aktiv bei der Montage, Inbetriebnahme, Wartung und Fehlersuche von Split- und Lüftungssystemen mitgearbeitet. Sauberes Arbeiten nach Schaltplan, verbindlicher Kundenservice und Teamgeist zeichnen meinen Arbeitsstil auf jeder Baustelle aus.`,
+      `Die sprachlichen Voraussetzungen für Berufsschule und Betrieb erfülle ich sicher (Deutsch B2 zertifiziert). Ich bin ab Ausbildungsstart flexibel vor Ort in ${lead.city} einsatzbereit und besitze den Führerschein Klasse B.`,
+    ],
+    closing:
+      "Über eine Einladung zu einem persönlichen oder digitalen Vorstellungsgespräch sowie auf Wunsch ein Probearbeiten freue ich mich sehr.",
+  };
+}

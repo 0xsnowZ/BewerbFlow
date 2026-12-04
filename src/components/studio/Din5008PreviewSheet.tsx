@@ -28,6 +28,7 @@ interface Din5008PreviewSheetProps {
     paragraphs: string[];
     closing: string;
   };
+  customAttachments?: string[];
   compact?: boolean;
   showRawMistakes?: boolean;
 }
@@ -38,6 +39,7 @@ export function Din5008PreviewSheet({
   profile,
   documents = [],
   customDraft,
+  customAttachments,
   compact = false,
   showRawMistakes = false,
 }: Din5008PreviewSheetProps) {
@@ -63,7 +65,7 @@ export function Din5008PreviewSheet({
           ...certDocs.map((d) => d.originalName),
           ...(workPhotoDocs.length > 0 ? ["Arbeitsproben & Praxiseinblicke"] : []),
         ]
-      : SAMPLE_CANDIDATE.attachments;
+      : customAttachments || SAMPLE_CANDIDATE.attachments;
 
   const targetYear = inferTargetYear(p.targetProfession, lead.jobTitle);
   const dateStr = formatDin5008Date();

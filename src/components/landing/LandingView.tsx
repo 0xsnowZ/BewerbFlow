@@ -22,7 +22,9 @@ import { Din5008PreviewSheet } from "@/components/studio/Din5008PreviewSheet";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import {
-  AUDIT_FIXES,
+  buildGenericLandingLetter,
+  LANDING_GENERIC_AUDIT_FIXES,
+  LANDING_GENERIC_CANDIDATE,
   PacketTabId,
   SAMPLE_LEADS,
 } from "@/lib/sample-portfolio";
@@ -213,7 +215,14 @@ export function LandingView() {
 
               {/* Embedded A4 DIN 5008 mini document card */}
               <div className="relative z-10 mx-auto mt-3.5 w-full max-w-[440px]">
-                <Din5008PreviewSheet activeTab={activeTab} lead={currentLead} compact />
+                <Din5008PreviewSheet
+                  activeTab={activeTab}
+                  lead={currentLead}
+                  profile={LANDING_GENERIC_CANDIDATE}
+                  customDraft={buildGenericLandingLetter(currentLead)}
+                  customAttachments={LANDING_GENERIC_CANDIDATE.attachments}
+                  compact
+                />
               </div>
             </div>
           </div>
@@ -223,7 +232,7 @@ export function LandingView() {
             <div className="flex items-center gap-3.5">
               <div className="inline-flex">
                 {[
-                  { initials: "YB", bg: "bg-[#0d0d10] text-[#bfd58f]" },
+                  { initials: "LW", bg: "bg-[#0d0d10] text-[#bfd58f]" },
                   { initials: "LB", bg: "bg-[#bfd58f] text-[#0d0d10]" },
                   { initials: "TK", bg: "bg-[#e26a4d] text-white" },
                 ].map((av, idx) => (
@@ -262,7 +271,7 @@ export function LandingView() {
                 </span>
                 <ShieldCheck className="h-8 w-8 text-white drop-shadow-sm" />
                 <span className="rounded-full bg-[#0d0d10]/80 px-2.5 py-0.5 text-[9px] font-semibold text-[#bfd58f]" dir="ltr">
-                  telc B2 · 237
+                  telc B2 · Ready
                 </span>
               </div>
             </div>
@@ -563,7 +572,7 @@ export function LandingView() {
             </div>
 
             <div className="mt-5 space-y-3">
-              {AUDIT_FIXES.map((fix) => (
+              {LANDING_GENERIC_AUDIT_FIXES.map((fix) => (
                 <div key={fix.id} className="rounded-2xl bg-white p-4 shadow-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11.5px] font-bold text-[#0d0d10]">{fix.page}</span>

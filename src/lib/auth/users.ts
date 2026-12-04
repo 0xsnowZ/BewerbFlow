@@ -153,7 +153,7 @@ export function findOrCreateDemoUser(): PublicUser {
   const demoRecord: StoredUserRecord = {
     id: DEMO_USER_ID,
     email: DEMO_USER_EMAIL,
-    name: "Youssef Boudada (Demo)",
+    name: "Demo Applicant",
     authProvider: "demo",
     emailVerified: true,
     plan: "pro",

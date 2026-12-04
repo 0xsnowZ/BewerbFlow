@@ -98,3 +98,22 @@ test("BewerbFlow - bespoke brand logo, favicon, OpenGraph card & vector assets e
   assert.ok(wordmarkSvg.includes("Bewerb"), "Wordmark SVG must include Bewerb");
   assert.ok(wordmarkSvg.includes("Flow"), "Wordmark SVG must include Flow");
 });
+
+test("BewerbFlow - landing page uses generic demo data and single unauthenticated navbar CTA", () => {
+  const landingSrc = fs.readFileSync(path.join(rootDir, "src/components/landing/LandingView.tsx"), "utf8");
+  assert.ok(!landingSrc.includes("Youssef"), "LandingView must not hardcode personal name");
+  assert.ok(!landingSrc.includes("Boudada"), "LandingView must not hardcode personal surname");
+  assert.ok(!landingSrc.includes('"YB"'), "LandingView avatars must use generic initials");
+  assert.ok(landingSrc.includes("LANDING_GENERIC_CANDIDATE"), "LandingView must pass generic showcase profile");
+  assert.ok(landingSrc.includes("LANDING_GENERIC_AUDIT_FIXES"), "LandingView modal must use generic audit items");
+
+  const i18nSrc = fs.readFileSync(path.join(rootDir, "src/lib/i18n/translations.ts"), "utf8");
+  assert.ok(!i18nSrc.includes("Youssef"), "Public translations must use generic sample names");
+  assert.ok(!i18nSrc.includes("يوسف"), "Arabic translations must use generic sample names");
+
+  const navbarSrc = fs.readFileSync(path.join(rootDir, "src/components/landing/Navbar.tsx"), "utf8");
+  assert.ok(
+    navbarSrc.includes("!isAuthPage ?"),
+    "Navbar must render only one single primary CTA pill when signed out"
+  );
+});
