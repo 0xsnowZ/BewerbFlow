@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CalendarClock,
-  Check,
   Download,
   Mail,
   Pause,
@@ -15,6 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
+import { FloatingToast } from "@/components/ui/FloatingToast";
+import { MobileWorkspaceNav } from "@/components/ui/MobileWorkspaceNav";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { needsFollowUpReminder } from "@/lib/outreach/drip";
 import {
@@ -56,6 +57,7 @@ export function TrackerView() {
   const [scheduling, setScheduling] = useState(false);
   const [sending, setSending] = useState(false);
   const [reviewApp, setReviewApp] = useState<ApplicationRecord | null>(null);
+  const [mobileStage, setMobileStage] = useState<"draft" | "queued" | "sent" | "interview" | "offer">("draft");
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = (msg: string) => {
@@ -229,21 +231,16 @@ export function TrackerView() {
     <>
       <Navbar activePath="/tracker" />
 
-      <main className="relative z-10 mx-auto max-w-[1440px] px-4 pt-24 pb-20 md:px-8 md:pt-28">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#dad6c9] pb-5">
+      <main className="pb-mobile-dock relative z-10 mx-auto max-w-[1440px] px-4 pt-20 pb-20 sm:pt-24 md:px-8 md:pt-28">
+        <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#dad6c9] pb-5">
           <div>
             <div className="eyebrow mb-1.5">{tt.eyebrow}</div>
-            <h1 className="text-[28px] font-extrabold tracking-[-0.03em] text-[#0d0d10] md:text-[36px]">
+            <h1 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#0d0d10] sm:text-[28px] md:text-[36px]">
               {tt.title}
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {toast && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#bfd58f] px-3.5 py-1.5 text-[12px] font-semibold text-[#0d0d10]">
-                <Check className="h-3.5 w-3.5" /> {toast}
-              </span>
-            )}
             <span
               className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-bold ${smtpConfigured ? "bg-[#bfd58f] text-[#0d0d10]" : "bg-[#e5e2da] text-[#2a2a2d]"
                 }`}
@@ -329,7 +326,7 @@ export function TrackerView() {
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 text-[12px]">
+            <div className="grid grid-cols-1 gap-3 text-[12px] sm:grid-cols-3">
               <label className="flex flex-col gap-1 font-semibold text-[#2a2a2d]">
                 <span>{tt.minGap}</span>
                 <input
@@ -416,13 +413,47 @@ export function TrackerView() {
           </div>
         </section>
 
+        {/* Mobile single-column stage chips */}
+        <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1 md:hidden">
+          {KANBAN_COLUMN_DEFS.map((col) => {
+            const count = applications.filter((a) => a.status === col.id).length;
+            const active = mobileStage === col.id;
+            return (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => setMobileStage(col.id)}
+                className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition ${
+                  active
+                    ? "border-[#0d0d10] bg-[#0d0d10] text-[#fafaf7]"
+                    : "border-[#dad6c9] bg-white text-[#2a2a2d]"
+                }`}
+              >
+                <span>{tt.columns[col.id]}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                    active ? "bg-[#bfd58f] text-[#0d0d10]" : "bg-[#efede8] text-[#5c5a54]"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* KANBAN CRM BOARD */}
         <section className="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-5">
           {KANBAN_COLUMN_DEFS.map((col) => {
             const colApps = applications.filter((a) => a.status === col.id);
             const colTitle = tt.columns[col.id];
             return (
-              <div key={col.id} className="rounded-[24px] border border-[#dad6c9] bg-[#f7f5f0] p-3.5">
+              <div
+                key={col.id}
+                className={`rounded-[24px] border border-[#dad6c9] bg-[#f7f5f0] p-3.5 ${
+                  col.id === mobileStage ? "block" : "hidden md:block"
+                }`}
+              >
                 <div className="mb-3 flex items-center justify-between px-1">
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${col.badgeClass}`}>
                     {colTitle}
@@ -628,6 +659,8 @@ export function TrackerView() {
           </div>
         </div>
       )}
+      <FloatingToast message={toast} />
+      <MobileWorkspaceNav activePath="/tracker" />
     </>
   );
 }

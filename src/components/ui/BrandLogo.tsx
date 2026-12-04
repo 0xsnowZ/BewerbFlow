@@ -103,6 +103,7 @@ interface BrandLogoProps {
   tone?: "dark" | "light";
   size?: "sm" | "md" | "lg";
   subtitle?: string;
+  hideSubtitleOnMobile?: boolean;
   showBadge?: boolean;
   className?: string;
 }
@@ -117,6 +118,7 @@ export function BrandLogo({
   tone = "dark",
   size = "md",
   subtitle,
+  hideSubtitleOnMobile = false,
   showBadge = false,
   className = "",
 }: BrandLogoProps) {
@@ -157,8 +159,8 @@ export function BrandLogo({
         {subtitle && (
           <span
             className={`mt-0.5 font-medium ${s.sub} ${
-              onDarkBg ? "text-white/60" : "text-[#5c5a54]"
-            }`}
+              hideSubtitleOnMobile ? "hidden sm:block" : ""
+            } ${onDarkBg ? "text-white/60" : "text-[#5c5a54]"}`}
           >
             {subtitle}
           </span>

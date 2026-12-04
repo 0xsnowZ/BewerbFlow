@@ -41,41 +41,7 @@ export function MotionChoreographer({ children }: { children: React.ReactNode })
           .to(".col-left > *", { opacity: 1, y: 0, duration: 0.75, stagger: 0.1 }, 1.05)
           .to(".col-right > *", { opacity: 1, y: 0, duration: 0.75, stagger: 0.1 }, 1.12);
 
-        // Subtle continuous ambient bobbing (marketing canvas only)
-        gsap.to("#inlineImg", {
-          y: "+=6",
-          rotation: 2,
-          duration: 2.8,
-          delay: 1.7,
-          ease: "sine.inOut",
-          yoyo: true,
-          repeat: -1,
-        });
-
-        gsap.to("#ideaPill", {
-          y: "+=5",
-          rotation: -1.5,
-          duration: 3.2,
-          delay: 1.9,
-          ease: "sine.inOut",
-          yoyo: true,
-          repeat: -1,
-        });
-
-        document.querySelectorAll<HTMLElement>(".sphere").forEach((sp, i) => {
-          gsap.to(sp, {
-            y: `+=${4 + (i % 3) * 3}`,
-            x: `+=${(i % 2 === 0 ? 1 : -1) * 4}`,
-            rotation: `+=${i % 2 === 0 ? 3 : -3}`,
-            duration: 3.4 + (i % 3) * 0.5,
-            delay: 1.8 + i * 0.1,
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1,
-          });
-        });
-
-        // Scroll choreography
+        // Scroll choreography (runs once — calm resting state with zero endless loops)
         gsap.from(".features-head > *", {
           opacity: 0,
           y: 28,
@@ -131,52 +97,8 @@ export function MotionChoreographer({ children }: { children: React.ReactNode })
       return () => ctx.revert();
     });
 
-    // Mouse parallax inside showcase card (lightweight rAF lerp)
-    const bigImg = document.getElementById("bigImage");
-    let rafId = 0;
-    let mx = 0;
-    let my = 0;
-    let tx = 0;
-    let ty = 0;
-
-    const handleMove = (e: MouseEvent) => {
-      if (!bigImg) return;
-      const r = bigImg.getBoundingClientRect();
-      mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      my = ((e.clientY - r.top) / r.height - 0.5) * 2;
-    };
-    const handleLeave = () => {
-      mx = 0;
-      my = 0;
-    };
-
-    const tick = () => {
-      tx += (mx - tx) * 0.06;
-      ty += (my - ty) * 0.06;
-      document.querySelectorAll<HTMLElement>("#bigImage .sphere").forEach((sp, i) => {
-        const depth = 7 + (i % 3) * 4;
-        sp.style.translate = `${(tx * depth).toFixed(2)}px ${(ty * depth).toFixed(2)}px`;
-      });
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (bigImg && !prefersReduced) {
-      bigImg.addEventListener("mousemove", handleMove);
-      bigImg.addEventListener("mouseleave", handleLeave);
-      rafId = requestAnimationFrame(tick);
-    }
-
     return () => {
       mm.revert();
-      if (bigImg) {
-        bigImg.removeEventListener("mousemove", handleMove);
-        bigImg.removeEventListener("mouseleave", handleLeave);
-      }
-      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 

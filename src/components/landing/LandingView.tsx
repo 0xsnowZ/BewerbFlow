@@ -51,9 +51,9 @@ export function LandingView() {
 
       <main className="relative z-10">
         {/* ============ HERO ============ */}
-        <section className="mx-auto max-w-[1380px] px-5 pt-28 pb-8 text-center md:px-10 md:pt-36">
-          <h1 className="headline mx-auto max-w-[1280px] text-[clamp(44px,7.7vw,122px)] font-extrabold leading-[1.02] tracking-[-0.045em] text-[#0d0d10]">
-            <div className="line line-1 flex flex-wrap items-center justify-center gap-4 py-1 md:gap-7">
+        <section className="mx-auto max-w-[1380px] px-4 pt-24 pb-6 text-center sm:px-5 sm:pt-28 md:px-10 md:pt-36 md:pb-8">
+          <h1 className="headline mx-auto max-w-[1280px] text-[clamp(34px,8.2vw,120px)] font-extrabold leading-[1.03] tracking-[-0.045em] text-[#0d0d10]">
+            <div className="line line-1 flex flex-wrap items-center justify-center gap-2.5 py-1 sm:gap-4 md:gap-7">
               <span className="word inline-block overflow-hidden pb-2 -mb-2">
                 <span className="inline-block">{t.w1}</span>
               </span>
@@ -103,20 +103,20 @@ export function LandingView() {
         </section>
 
         {/* ============ 3-COLUMN SHOWCASE BENTO ============ */}
-        <section className="below mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-5 pt-8 pb-20 lg:grid-cols-[1fr_1.65fr_1fr] md:px-10 md:pt-12 md:pb-24">
+        <section className="below mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-4 pt-6 pb-16 sm:px-5 lg:grid-cols-[1fr_1.65fr_1fr] md:px-10 md:pt-12 md:pb-24">
           {/* LEFT COLUMN */}
-          <div className="col-left flex flex-col gap-8 lg:pt-16">
+          <div className="col-left flex flex-col items-start gap-7 lg:pt-16">
             <div>
               <h3 className="text-[22px] font-bold tracking-[-0.025em] text-[#0d0d10]">
                 {t.leftTitle}
               </h3>
-              <p className="mt-3 max-w-[260px] text-[13.5px] leading-[1.55] text-[#2a2a2d]">
+              <p className="mt-3 max-w-[340px] text-[13.5px] leading-[1.55] text-[#2a2a2d] lg:max-w-[260px]">
                 {t.leftDesc}
               </p>
               <button
                 type="button"
                 onClick={() => setShowAuditModal(true)}
-                className={`mt-4 cursor-pointer border-none bg-transparent p-0 text-[12px] font-semibold text-[#0d0d10] underline underline-offset-4 transition-opacity hover:opacity-70 ${
+                className={`mt-4 min-h-[36px] cursor-pointer border-none bg-transparent p-0 text-[12px] font-semibold text-[#0d0d10] underline underline-offset-4 transition-opacity hover:opacity-70 ${
                   isRtl ? "" : "uppercase tracking-[0.08em]"
                 }`}
               >
@@ -124,7 +124,7 @@ export function LandingView() {
               </button>
             </div>
 
-            <div className="mini-well max-w-[290px]">
+            <div className="mini-well w-full max-w-[320px] lg:max-w-[290px]">
               <div className="mini-art-coral relative mb-3.5 flex h-[142px] w-full flex-col justify-between overflow-hidden rounded-[20px] p-3.5">
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-bold text-[#0d0d10]">
@@ -146,11 +146,11 @@ export function LandingView() {
           </div>
 
           {/* CENTER SHOWCASE */}
-          <div className="col-center relative">
+          <div className="col-center order-first relative mt-5 lg:order-none lg:mt-0">
             <div className="try-pill-wrap absolute -top-5 left-1/2 z-20 -translate-x-1/2">
               <Link
                 href="/studio"
-                className="obsidian-pill inline-flex items-center gap-2 px-7 py-3.5 text-[14px] font-medium no-underline shadow-xl"
+                className="obsidian-pill inline-flex items-center gap-2 whitespace-nowrap px-6 py-3 text-[13.5px] font-medium no-underline shadow-xl sm:px-7 sm:py-3.5 sm:text-[14px]"
               >
                 <Sparkles className="h-4 w-4 text-[#bfd58f]" />
                 <span>{t.tryBtn}</span>
@@ -158,7 +158,7 @@ export function LandingView() {
             </div>
 
             <div
-              className="showcase-canvas flex min-h-[470px] flex-col justify-between p-5 pt-11 md:p-7 md:pt-12"
+              className="showcase-canvas flex min-h-[380px] flex-col justify-between p-4 pt-10 sm:min-h-[450px] md:min-h-[470px] md:p-7 md:pt-12"
               id="bigImage"
             >
               <div className="sphere sp-1" />
@@ -168,7 +168,7 @@ export function LandingView() {
               <div className="sphere sp-5" />
 
               {/* Interactive live target company + tab selector */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/85 p-2 shadow-sm backdrop-blur-md">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/88 p-2 shadow-sm backdrop-blur-md">
                 <div className="flex flex-wrap gap-1">
                   {previewTabs.map((tab) => (
                     <button
@@ -186,33 +186,34 @@ export function LandingView() {
                   ))}
                 </div>
 
-                <select
-                  value={leadIdx}
-                  onChange={(e) => setLeadIdx(Number(e.target.value))}
-                  aria-label="Select target company lead"
-                  className="cursor-pointer rounded-xl border border-[#dad6c9] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0d0d10] outline-none"
-                >
-                  {SAMPLE_LEADS.map((lead, i) => (
-                    <option key={lead.id} value={i}>
-                      {lead.company.split(" ").slice(0, 2).join(" ")} ({lead.city})
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={leadIdx}
+                    onChange={(e) => setLeadIdx(Number(e.target.value))}
+                    aria-label="Select target company lead"
+                    className="max-w-[175px] cursor-pointer truncate rounded-xl border border-[#dad6c9] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0d0d10] outline-none"
+                  >
+                    {SAMPLE_LEADS.map((lead, i) => (
+                      <option key={lead.id} value={i}>
+                        {lead.company.split(" ").slice(0, 2).join(" ")} ({lead.city})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setShowAuditModal(true)}
+                    aria-label="Inspect raw PDF fixes"
+                    title="Inspect raw 10-page PDF fixes"
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#0d0d10] text-[#bfd58f] transition hover:opacity-90"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                  </button>
+                </div>
               </div>
 
               {/* Embedded A4 DIN 5008 mini document card */}
-              <div className="relative z-10 mx-auto mt-3.5 w-full max-w-[440px] transition-transform duration-300">
+              <div className="relative z-10 mx-auto mt-3.5 w-full max-w-[440px]">
                 <Din5008PreviewSheet activeTab={activeTab} lead={currentLead} compact />
-
-                <button
-                  type="button"
-                  onClick={() => setShowAuditModal(true)}
-                  aria-label="Inspect raw PDF fixes"
-                  title="Inspect raw 10-page PDF fixes"
-                  className="absolute right-3 bottom-3 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-[#0d0d10]/85 text-[#fafaf7] shadow-lg backdrop-blur-md transition hover:scale-110"
-                >
-                  <Play className="ml-0.5 h-4 w-4 fill-current" />
-                </button>
               </div>
             </div>
           </div>

@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Din5008PreviewSheet } from "@/components/studio/Din5008PreviewSheet";
+import { FloatingToast } from "@/components/ui/FloatingToast";
+import { MobileWorkspaceNav } from "@/components/ui/MobileWorkspaceNav";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { evaluateApplicationQuality } from "@/lib/bewerbung/quality";
 import {
@@ -54,6 +56,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
 
   const [customFocus, setCustomFocus] = useState("");
   const [editingLetter, setEditingLetter] = useState(false);
+  const [inspectorTab, setInspectorTab] = useState<"quality" | "details">("quality");
   const [draftsByLead, setDraftsByLead] = useState<Record<string, ApplicationDraft>>({});
   const [generating, setGenerating] = useState(false);
   const [compiling, setCompiling] = useState(false);
@@ -89,7 +92,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
           setSelectedLeadId(data.leads[0].id);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [router]);
 
   const selectedLead = leads.find((l) => l.id === selectedLeadId) || leads[0];
@@ -225,26 +228,20 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
     <>
       <Navbar activePath="/studio" />
 
-      <main className="relative z-10 mx-auto max-w-[1440px] px-4 pt-24 pb-20 md:px-8 md:pt-28">
+      <main className="pb-mobile-dock relative z-10 mx-auto max-w-[1440px] px-4 pt-20 pb-20 sm:pt-24 md:px-8 md:pt-28">
         {/* Top studio bar */}
-        <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#dad6c9] pb-5">
+        <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#dad6c9] pb-4 md:mb-6 md:pb-5">
           <div>
             <div className="eyebrow mb-1.5">{st.eyebrow}</div>
-            <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-[#0d0d10] md:text-[32px]">
+            <h1 className="text-[22px] font-extrabold tracking-[-0.03em] text-[#0d0d10] sm:text-[26px] md:text-[32px]">
               {activeName} · {st.titleSuffix}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {toast && (
-              <span className="rounded-full bg-[#bfd58f] px-3.5 py-1.5 text-[12px] font-semibold text-[#0d0d10]">
-                {toast}
-              </span>
-            )}
-
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-2.5">
             <Link
               href="/vault"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10] no-underline hover:border-[#0d0d10]"
+              className="hidden items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10] no-underline hover:border-[#0d0d10] sm:inline-flex"
             >
               <FolderUp className="h-3.5 w-3.5 text-[#5c7838]" />
               <span>{st.vaultBtn} ({documents.length})</span>
@@ -253,11 +250,10 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
             <button
               type="button"
               onClick={() => setShowRawMistakes((v) => !v)}
-              className={`cursor-pointer rounded-full border px-4 py-2 text-[12.5px] font-semibold transition ${
-                showRawMistakes
-                  ? "border-amber-400 bg-amber-100 text-amber-950"
-                  : "border-[#dad6c9] bg-white text-[#2a2a2d] hover:border-[#0d0d10]"
-              }`}
+              className={`min-h-[38px] cursor-pointer rounded-full border px-3.5 py-2 text-[12px] font-semibold transition sm:px-4 sm:text-[12.5px] ${showRawMistakes
+                ? "border-amber-400 bg-amber-100 text-amber-950"
+                : "border-[#dad6c9] bg-white text-[#2a2a2d] hover:border-[#0d0d10]"
+                }`}
             >
               {showRawMistakes ? st.showingFlaws : st.compareAudit}
             </button>
@@ -265,7 +261,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
             <button
               type="button"
               onClick={() => typeof window !== "undefined" && window.print()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10] hover:border-[#0d0d10]"
+              className="hidden min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#0d0d10] hover:border-[#0d0d10] md:inline-flex"
             >
               <Printer className="h-3.5 w-3.5" /> {st.printBtn}
             </button>
@@ -274,7 +270,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
               type="button"
               onClick={handleCompilePdf}
               disabled={compiling}
-              className="obsidian-pill inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-[13px] font-semibold disabled:opacity-60"
+              className="obsidian-pill ms-auto inline-flex min-h-[40px] cursor-pointer items-center gap-2 px-4 py-2 text-[12.5px] font-semibold disabled:opacity-60 sm:ms-0 sm:px-5 sm:py-2.5 sm:text-[13px]"
             >
               <Download className="h-4 w-4 text-[#bfd58f]" />
               <span>{compiling ? st.compilingBtn : st.downloadPdfBtn}</span>
@@ -282,7 +278,49 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[310px_1fr_320px]">
+        {/* Sticky compact switcher on mobile & tablet */}
+        <div className="no-print sticky top-16 z-20 mb-4 space-y-2 rounded-2xl border border-[#dad6c9] bg-[#efede8]/95 p-2.5 shadow-sm backdrop-blur-md lg:hidden">
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedLead.id}
+              onChange={(e) => setSelectedLeadId(e.target.value)}
+              aria-label={st.leadsTitle}
+              className="min-h-[36px] flex-1 truncate rounded-xl border border-[#dad6c9] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#0d0d10] outline-none"
+            >
+              {leads.map((lead) => (
+                <option key={lead.id} value={lead.id}>
+                  {lead.company} ({lead.city || lead.sourcePortal})
+                </option>
+              ))}
+            </select>
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+                qualityReport.totalScore >= 85 ? "bg-[#bfd58f] text-[#22320e]" : "bg-amber-200 text-amber-950"
+              }`}
+              dir="ltr"
+            >
+              {qualityReport.totalScore}/100
+            </span>
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+            {TAB_ORDER.map((tabId) => (
+              <button
+                key={tabId}
+                type="button"
+                onClick={() => setActiveTab(tabId)}
+                className={`min-h-[34px] shrink-0 cursor-pointer rounded-xl px-3 py-1 text-[11.5px] font-semibold transition ${
+                  activeTab === tabId
+                    ? "bg-[#0d0d10] text-[#fafaf7]"
+                    : "bg-white text-[#2a2a2d] hover:bg-[#e5e2da]"
+                }`}
+              >
+                {st.tabs[tabId]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)_320px]">
           {/* LEFT CONTROLS */}
           <aside className="no-print space-y-5">
             {/* AutoAzubi Importer */}
@@ -311,11 +349,10 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                       key={lead.id}
                       type="button"
                       onClick={() => setSelectedLeadId(lead.id)}
-                      className={`w-full cursor-pointer rounded-2xl border p-3 text-start transition ${
-                        active
-                          ? "border-[#0d0d10] bg-[#0d0d10] text-white"
-                          : "border-[#dad6c9] bg-[#f7f5f0] text-[#0d0d10] hover:border-[#8a8780]"
-                      }`}
+                      className={`w-full cursor-pointer rounded-2xl border p-3 text-start transition ${active
+                        ? "border-[#0d0d10] bg-[#0d0d10] text-white"
+                        : "border-[#dad6c9] bg-[#f7f5f0] text-[#0d0d10] hover:border-[#8a8780]"
+                        }`}
                     >
                       <div className="truncate text-[13px] font-bold" dir="ltr">{lead.company}</div>
                       <div className={`mt-0.5 truncate text-[11px] ${active ? "text-white/75" : "text-[#5c5a54]"}`} dir="ltr">
@@ -349,11 +386,10 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
                       <button
                         type="button"
                         onClick={() => setActiveTab(tabId)}
-                        className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-start text-[13px] font-semibold transition ${
-                          activeTab === tabId
-                            ? "bg-[#bfd58f] text-[#0d0d10]"
-                            : "bg-transparent text-[#2a2a2d] hover:bg-[#efede8]"
-                        }`}
+                        className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-start text-[13px] font-semibold transition ${activeTab === tabId
+                          ? "bg-[#bfd58f] text-[#0d0d10]"
+                          : "bg-transparent text-[#2a2a2d] hover:bg-[#efede8]"
+                          }`}
                       >
                         {tabLabel}
                       </button>
@@ -442,7 +478,7 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
           </aside>
 
           {/* CENTER LIVE A4 PAPER */}
-          <section className="mx-auto w-full max-w-[720px]">
+          <section className="order-first mx-auto w-full max-w-[720px] lg:order-none">
             <Din5008PreviewSheet
               activeTab={activeTab}
               lead={selectedLead}
@@ -453,134 +489,164 @@ export function StudioView({ initialTab = "anschreibe" }: { initialTab?: PacketT
             />
           </section>
 
-          {/* RIGHT QUALITY & MERGE STATUS */}
-          <aside className="no-print space-y-5">
-            {/* HR Quality Gate Card */}
-            <div className="tactile-card p-5">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <span className={`text-[12px] font-bold text-[#0d0d10] ${isRtl ? "" : "uppercase tracking-[0.14em]"}`}>
-                  {st.qualityScoreTitle}
-                </span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                    qualityReport.totalScore >= 85
-                      ? "bg-[#bfd58f] text-[#22320e]"
-                      : qualityReport.totalScore >= 70
-                      ? "bg-amber-200 text-amber-950"
-                      : "bg-red-200 text-red-900"
-                  }`}
-                  dir="ltr"
-                >
-                  {qualityReport.totalScore}/100 · {qualityReport.wordCount} {st.wordsSuffix}
-                </span>
-              </div>
-              <ul className="space-y-2 text-[11.5px]">
-                {qualityReport.checks.map((chk) => {
-                  const lbl = lang === "ar" ? chk.labelAr : lang === "de" ? chk.labelDe : chk.labelEn;
-                  return (
-                    <li key={chk.id} className="rounded-xl bg-[#f7f5f0] p-2">
-                      <div className="flex items-center justify-between gap-2 font-semibold text-[#0d0d10]">
-                        <span className="inline-flex items-center gap-1.5">
-                          {chk.passed ? (
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5c7838]" />
-                          ) : (
-                            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                          )}
-                          <span>{lbl}</span>
-                        </span>
-                        <span className="text-[10.5px] text-[#5c5a54]" dir="ltr">
-                          {chk.score}/{chk.maxScore}
-                        </span>
-                      </div>
-                      {!chk.passed && (
-                        <div className="mt-1 text-[10.5px] text-amber-900" dir="ltr">
-                          {chk.hint}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+          {/* RIGHT QUALITY & MERGE INSPECTOR (Calm 2-Tab View) */}
+          <aside className="no-print space-y-4">
+            <div className="grid grid-cols-2 rounded-full border border-[#dad6c9] bg-white/85 p-1 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setInspectorTab("quality")}
+                className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-semibold transition ${
+                  inspectorTab === "quality"
+                    ? "bg-[#0d0d10] text-[#fafaf7]"
+                    : "text-[#5c5a54] hover:text-[#0d0d10]"
+                }`}
+              >
+                {st.inspectorQualityTab} ({qualityReport.totalScore})
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectorTab("details")}
+                className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-semibold transition ${
+                  inspectorTab === "details"
+                    ? "bg-[#0d0d10] text-[#fafaf7]"
+                    : "text-[#5c5a54] hover:text-[#0d0d10]"
+                }`}
+              >
+                {st.inspectorDetailsTab}
+              </button>
             </div>
 
-            <div className="tactile-card p-5">
-              <div className={`mb-3 flex items-center gap-2 text-[12px] font-bold text-[#5c7838] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
-                <Sparkles className="h-4 w-4" />
-                <span>{st.bundleStatusTitle}</span>
-              </div>
-              <ul className="space-y-2.5 text-[12.5px] text-[#2a2a2d]">
-                {[
-                  st.statusChecks.din,
-                  `${st.statusChecks.salutation}: ${activeDraft.salutation}`,
-                  `${st.statusChecks.certs}: ${activeCertCount}`,
-                  bundleReport
-                    ? `${bundleReport.pages} PDF · ${bundleReport.sizeKb} KB (${
-                        bundleReport.underLimit ? "< 4.5 MB OK" : "XL"
-                      })`
-                    : st.statusChecks.budgetHint,
-                ].map((check) => (
-                  <li key={check} className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5c7838]" />
-                    <span>{check}</span>
-                  </li>
-                ))}
-              </ul>
+            {inspectorTab === "quality" ? (
+              <>
+                <div className="tactile-card p-5">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className={`text-[12px] font-bold text-[#0d0d10] ${isRtl ? "" : "uppercase tracking-[0.14em]"}`}>
+                      {st.qualityScoreTitle}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                        qualityReport.totalScore >= 85
+                          ? "bg-[#bfd58f] text-[#22320e]"
+                          : qualityReport.totalScore >= 70
+                          ? "bg-amber-200 text-amber-950"
+                          : "bg-red-200 text-red-900"
+                      }`}
+                      dir="ltr"
+                    >
+                      {qualityReport.totalScore}/100 · {qualityReport.wordCount} {st.wordsSuffix}
+                    </span>
+                  </div>
+                  <ul className="space-y-2 text-[11.5px]">
+                    {qualityReport.checks.map((chk) => {
+                      const lbl = lang === "ar" ? chk.labelAr : lang === "de" ? chk.labelDe : chk.labelEn;
+                      return (
+                        <li key={chk.id} className="rounded-xl bg-[#f7f5f0] p-2">
+                          <div className="flex items-center justify-between gap-2 font-semibold text-[#0d0d10]">
+                            <span className="inline-flex items-center gap-1.5">
+                              {chk.passed ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5c7838]" />
+                              ) : (
+                                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                              )}
+                              <span>{lbl}</span>
+                            </span>
+                            <span className="text-[10.5px] text-[#5c5a54]" dir="ltr">
+                              {chk.score}/{chk.maxScore}
+                            </span>
+                          </div>
+                          {!chk.passed && (
+                            <div className="mt-1 text-[10.5px] text-amber-900" dir="ltr">
+                              {chk.hint}
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
 
-              {bundleReport && bundleReport.breakdown.length > 0 && (
-                <div className="mt-3 border-t border-[#dad6c9] pt-2.5">
-                  <div className="mb-1.5 text-[10.5px] font-bold text-[#8a8780]">{st.attachmentBreakdown}</div>
-                  <div className="space-y-1 text-[11px] text-[#2a2a2d]" dir="ltr">
-                    {bundleReport.breakdown.map((b) => (
-                      <div key={b.name} className="flex justify-between gap-2">
-                        <span className="truncate">{b.name}</span>
-                        <span className="shrink-0 font-semibold">
-                          {(b.sizeBytes / 1024).toFixed(0)} KB ({b.pageCount}p)
-                        </span>
+                {activeDraft.verifiedFactsUsed.length > 0 && (
+                  <div className="tactile-card p-5">
+                    <div className={`mb-2.5 text-[11px] font-bold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
+                      {st.factsUsedTitle} ({activeDraft.provider})
+                    </div>
+                    <ul className="space-y-1.5 text-[11.5px] text-[#2a2a2d]" dir="ltr">
+                      {activeDraft.verifiedFactsUsed.map((fact) => (
+                        <li key={fact} className="rounded-lg bg-[#f7f5f0] px-2.5 py-1.5">
+                          {fact}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="tactile-card p-5">
+                  <div className={`mb-3 flex items-center gap-2 text-[12px] font-bold text-[#5c7838] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
+                    <Sparkles className="h-4 w-4" />
+                    <span>{st.bundleStatusTitle}</span>
+                  </div>
+                  <ul className="space-y-2.5 text-[12.5px] text-[#2a2a2d]">
+                    {[
+                      st.statusChecks.din,
+                      `${st.statusChecks.salutation}: ${activeDraft.salutation}`,
+                      `${st.statusChecks.certs}: ${activeCertCount}`,
+                      bundleReport
+                        ? `${bundleReport.pages} PDF · ${bundleReport.sizeKb} KB (${bundleReport.underLimit ? "< 4.5 MB OK" : "XL"})`
+                        : st.statusChecks.budgetHint,
+                    ].map((check) => (
+                      <li key={check} className="flex items-start gap-2">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5c7838]" />
+                        <span>{check}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {bundleReport && bundleReport.breakdown.length > 0 && (
+                    <div className="mt-3 border-t border-[#dad6c9] pt-2.5">
+                      <div className="mb-1.5 text-[10.5px] font-bold text-[#8a8780]">{st.attachmentBreakdown}</div>
+                      <div className="space-y-1 text-[11px] text-[#2a2a2d]" dir="ltr">
+                        {bundleReport.breakdown.map((b) => (
+                          <div key={b.name} className="flex justify-between gap-2">
+                            <span className="truncate">{b.name}</span>
+                            <span className="shrink-0 font-semibold">
+                              {(b.sizeBytes / 1024).toFixed(0)} KB ({b.pageCount}p)
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="tactile-card p-5">
+                  <div className={`mb-3 flex items-center gap-2 text-[12px] font-bold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
+                    {showRawMistakes ? (
+                      <ShieldAlert className="h-4 w-4 text-amber-600" />
+                    ) : (
+                      <FileCheck2 className="h-4 w-4 text-[#5c7838]" />
+                    )}
+                    <span>{st.auditHighlightsTitle}</span>
+                  </div>
+                  <div className="space-y-2.5">
+                    {AUDIT_FIXES.slice(0, 4).map((item) => (
+                      <div key={item.id} className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] p-3 text-[11.5px]" dir="ltr">
+                        <div className="font-bold text-[#0d0d10]">{item.page}</div>
+                        <div className="mt-1 text-[#5c5a54]">
+                          {showRawMistakes ? item.before : item.after}
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
-            </div>
-
-            {activeDraft.verifiedFactsUsed.length > 0 && (
-              <div className="tactile-card p-5">
-                <div className={`mb-2.5 text-[11px] font-bold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
-                  {st.factsUsedTitle} ({activeDraft.provider})
-                </div>
-                <ul className="space-y-1.5 text-[11.5px] text-[#2a2a2d]" dir="ltr">
-                  {activeDraft.verifiedFactsUsed.map((fact) => (
-                    <li key={fact} className="rounded-lg bg-[#f7f5f0] px-2.5 py-1.5">
-                      {fact}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              </>
             )}
-
-            <div className="tactile-card p-5">
-              <div className={`mb-3 flex items-center gap-2 text-[12px] font-bold text-[#8a8780] ${isRtl ? "" : "uppercase tracking-[0.15em]"}`}>
-                {showRawMistakes ? (
-                  <ShieldAlert className="h-4 w-4 text-amber-600" />
-                ) : (
-                  <FileCheck2 className="h-4 w-4 text-[#5c7838]" />
-                )}
-                <span>{st.auditHighlightsTitle}</span>
-              </div>
-              <div className="space-y-2.5">
-                {AUDIT_FIXES.slice(0, 4).map((item) => (
-                  <div key={item.id} className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] p-3 text-[11.5px]" dir="ltr">
-                    <div className="font-bold text-[#0d0d10]">{item.page}</div>
-                    <div className="mt-1 text-[#5c5a54]">
-                      {showRawMistakes ? item.before : item.after}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </aside>
         </div>
       </main>
+      <FloatingToast message={toast} />
+      <MobileWorkspaceNav activePath="/studio" />
     </>
   );
 }

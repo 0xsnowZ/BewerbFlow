@@ -74,17 +74,17 @@ export function Din5008PreviewSheet({
     return (
       <div
         className={`a4-sheet flex flex-col justify-between overflow-hidden ${
-          compact ? "p-4 text-[9px]" : "p-8 md:p-11 text-[12.5px]"
+          compact ? "p-4 text-[9px]" : "p-5 text-[11px] sm:p-8 sm:text-[12.5px] md:p-11"
         }`}
       >
-        <div className="flex items-start justify-between border-b border-[#dad6c9] pb-4">
-          <div>
+        <div className="flex items-start justify-between gap-3 border-b border-[#dad6c9] pb-4">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#bfd58f]/60 px-2.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#354b19]">
               Bewerbungsmappe · {targetYear}
             </span>
             <h2
               className={`mt-2.5 font-extrabold tracking-[-0.03em] text-[#0d0d10] ${
-                compact ? "text-[16px]" : "text-[28px]"
+                compact ? "text-[16px]" : "text-[20px] sm:text-[28px]"
               }`}
             >
               {p.fullName}
@@ -144,7 +144,7 @@ export function Din5008PreviewSheet({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 border-t border-[#dad6c9] pt-4">
+        <div className={`grid gap-4 border-t border-[#dad6c9] pt-4 ${compact ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-2"}`}>
           <div>
             <div className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
               {showRawMistakes ? "Anlagen (Anchreiben / lebnslauf)" : "Anlagenverzeichnis"}
@@ -159,7 +159,7 @@ export function Din5008PreviewSheet({
             </ul>
           </div>
 
-          <div className="border-l border-[#dad6c9] pl-4">
+          <div className={compact ? "border-l border-[#dad6c9] pl-4" : "border-t border-[#dad6c9] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4"}>
             <div className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
               Kontakt
             </div>
@@ -187,7 +187,7 @@ export function Din5008PreviewSheet({
     return (
       <div
         className={`a4-sheet flex flex-col justify-between ${
-          compact ? "p-4 text-[8.5px] leading-snug" : "p-8 md:p-11 text-[12px] leading-relaxed"
+          compact ? "p-4 text-[8.5px] leading-snug" : "p-5 text-[11px] leading-relaxed sm:p-8 sm:text-[12px] md:p-11"
         }`}
       >
         <div>
@@ -266,7 +266,7 @@ export function Din5008PreviewSheet({
     return (
       <div
         className={`a4-sheet flex flex-col justify-between ${
-          compact ? "p-4 text-[8.5px]" : "p-8 md:p-11 text-[11.5px]"
+          compact ? "p-4 text-[8.5px]" : "p-5 text-[10.5px] sm:p-8 sm:text-[11.5px] md:p-11"
         }`}
       >
         <div className="space-y-3.5">
@@ -304,7 +304,7 @@ export function Din5008PreviewSheet({
               </h4>
               <div className="space-y-2">
                 {experienceRows.map((row, idx) => (
-                  <div key={idx} className={compact ? "space-y-0.5" : "grid grid-cols-[120px_1fr] gap-3"}>
+                  <div key={idx} className={compact ? "space-y-0.5" : "grid grid-cols-1 gap-0.5 sm:grid-cols-[120px_1fr] sm:gap-3"}>
                     <div className="font-semibold text-[#5c7838]">{row.period}</div>
                     <div>
                       <div className="font-semibold text-[#0d0d10]">{row.title}</div>
@@ -325,7 +325,7 @@ export function Din5008PreviewSheet({
             </h4>
             <div className="space-y-2 text-[#2a2a2d]">
               {educationRows.map((row, idx) => (
-                <div key={idx} className={compact ? "space-y-0.5" : "grid grid-cols-[120px_1fr] gap-3"}>
+                <div key={idx} className={compact ? "space-y-0.5" : "grid grid-cols-1 gap-0.5 sm:grid-cols-[120px_1fr] sm:gap-3"}>
                   <div className="font-semibold text-[#5c5a54]">{row.period}</div>
                   <div>
                     <div className="font-semibold text-[#0d0d10]">
@@ -346,7 +346,7 @@ export function Din5008PreviewSheet({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 border-t border-[#dad6c9] pt-3">
+          <div className={`grid gap-3 border-t border-[#dad6c9] pt-3 ${compact ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-2"}`}>
             <div>
               <h4 className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#8a8780]">
                 Kompetenzen
@@ -377,7 +377,7 @@ export function Din5008PreviewSheet({
   return (
     <div
       className={`a4-sheet flex flex-col justify-between ${
-        compact ? "p-4 text-[8.5px]" : "p-8 md:p-11 text-[11.5px]"
+        compact ? "p-4 text-[8.5px]" : "p-5 text-[10.5px] sm:p-8 sm:text-[11.5px] md:p-11"
       }`}
     >
       <div>
@@ -413,7 +413,7 @@ export function Din5008PreviewSheet({
           </div>
         ) : (
           <>
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className={`mt-4 grid gap-3 ${compact ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-2"}`}>
               {[
                 {
                   title: "Rohbau-Lüftungskanal Montage",

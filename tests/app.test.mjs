@@ -74,10 +74,18 @@ test("BewerbFlow - bespoke brand logo, favicon, OpenGraph card & vector assets e
     "src/app/api/auth/me/route.ts",
     "src/app/api/auth/google/route.ts",
     "src/app/api/auth/google/callback/route.ts",
+    "src/components/ui/FloatingToast.tsx",
+    "src/components/ui/MobileWorkspaceNav.tsx",
   ];
   for (const rel of brandFiles) {
     assert.ok(fs.existsSync(path.join(rootDir, rel)), `Missing brand asset: ${rel}`);
   }
+  const motionSrc = fs.readFileSync(path.join(rootDir, "src/components/ui/MotionChoreographer.tsx"), "utf8");
+  assert.ok(!motionSrc.includes("repeat: -1"), "MotionChoreographer must stay calm with no endless loops");
+  assert.ok(!motionSrc.includes("requestAnimationFrame"), "MotionChoreographer must not run idle rAF tilt loops");
+  const cssSrc = fs.readFileSync(path.join(rootDir, "src/app/globals.css"), "utf8");
+  assert.ok(cssSrc.includes(":focus-visible"), "globals.css must style focus-visible outlines");
+  assert.ok(cssSrc.includes(".pb-mobile-dock"), "globals.css must reserve mobile bottom dock safe area");
   const schemaSql = fs.readFileSync(path.join(rootDir, "src/db/schema.sql"), "utf8");
   assert.ok(schemaSql.includes("password_hash"), "Users table must include password_hash");
   assert.ok(schemaSql.includes("auth_provider"), "Users table must include auth_provider");

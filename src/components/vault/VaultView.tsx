@@ -8,7 +8,6 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
-  Check,
   ExternalLink,
   FileText,
   Info,
@@ -18,6 +17,8 @@ import {
   Upload,
 } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
+import { FloatingToast } from "@/components/ui/FloatingToast";
+import { MobileWorkspaceNav } from "@/components/ui/MobileWorkspaceNav";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { CandidateProfile, DocumentKind, VaultDocument } from "@/lib/schemas";
 import { TimelineDiagnostic } from "@/lib/ocr/extractor";
@@ -86,7 +87,7 @@ export function VaultView() {
         setDocuments(data.documents || []);
         setDiagnostics(data.diagnostics || []);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };
@@ -202,31 +203,26 @@ export function VaultView() {
     <>
       <Navbar activePath="/vault" />
 
-      <main className="relative z-10 mx-auto max-w-[1400px] px-4 pt-24 pb-20 md:px-8 md:pt-28">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#dad6c9] pb-5">
+      <main className="pb-mobile-dock relative z-10 mx-auto max-w-[1400px] px-4 pt-20 pb-20 sm:pt-24 md:px-8 md:pt-28">
+        <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#dad6c9] pb-5">
           <div>
             <div className="eyebrow mb-2">{vt.eyebrow}</div>
-            <h1 className="text-[28px] font-extrabold tracking-[-0.03em] text-[#0d0d10] md:text-[36px]">
+            <h1 className="text-[24px] font-extrabold tracking-[-0.03em] text-[#0d0d10] sm:text-[28px] md:text-[36px]">
               {vt.title}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {statusMsg && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#bfd58f] px-3.5 py-1.5 text-[12px] font-semibold text-[#0d0d10]">
-                <Check className="h-3.5 w-3.5" /> {statusMsg}
-              </span>
-            )}
+          <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
             <button
               type="button"
               onClick={handleResetDemo}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#2a2a2d] hover:border-[#0d0d10]"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#dad6c9] bg-white px-4 py-2 text-[12.5px] font-semibold text-[#2a2a2d] hover:border-[#0d0d10]"
             >
               <RotateCcw className="h-3.5 w-3.5" /> {vt.resetBtn}
             </button>
             <Link
               href="/studio"
-              className="obsidian-pill inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-semibold no-underline"
+              className="obsidian-pill ms-auto inline-flex min-h-[40px] items-center gap-2 px-5 py-2.5 text-[13px] font-semibold no-underline sm:ms-0"
             >
               <span>{vt.nextStudioBtn}</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -267,9 +263,8 @@ export function VaultView() {
                 ].map((field) => (
                   <label
                     key={field.key}
-                    className={`flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d] ${
-                      field.span ? "sm:col-span-2" : ""
-                    }`}
+                    className={`flex flex-col gap-1 text-[12px] font-semibold text-[#2a2a2d] ${field.span ? "sm:col-span-2" : ""
+                      }`}
                   >
                     <span>{field.label}</span>
                     <input
@@ -292,6 +287,14 @@ export function VaultView() {
                     className="rounded-xl border border-[#dad6c9] bg-[#f7f5f0] px-3 py-2 text-[13px] font-normal text-[#0d0d10] outline-none focus:border-[#0d0d10]"
                   />
                 </label>
+
+                <button
+                  type="submit"
+                  disabled={saving || !profile}
+                  className="obsidian-pill mt-2 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 py-2.5 text-[13px] font-semibold disabled:opacity-50 sm:col-span-2 md:hidden"
+                >
+                  <Save className="h-4 w-4" /> {saving ? vt.savingBtn : vt.saveBtn}
+                </button>
               </div>
             )}
           </form>
@@ -304,11 +307,10 @@ export function VaultView() {
                 {diagnostics.map((d, i) => (
                   <div
                     key={i}
-                    className={`flex items-start gap-3 rounded-2xl border p-3.5 text-[12.5px] ${
-                      d.severity === "warning"
-                        ? "border-amber-300 bg-amber-50 text-amber-950"
-                        : "border-[#dad6c9] bg-white text-[#2a2a2d]"
-                    }`}
+                    className={`flex items-start gap-3 rounded-2xl border p-3.5 text-[12.5px] ${d.severity === "warning"
+                      ? "border-amber-300 bg-amber-50 text-amber-950"
+                      : "border-[#dad6c9] bg-white text-[#2a2a2d]"
+                      }`}
                   >
                     {d.severity === "warning" ? (
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
@@ -413,8 +415,9 @@ export function VaultView() {
                             type="button"
                             onClick={() => moveDoc(idx, -1)}
                             disabled={idx === 0}
-                            className="cursor-pointer rounded-lg p-1 text-[#2a2a2d] hover:bg-white disabled:opacity-30"
+                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#2a2a2d] hover:bg-white disabled:opacity-30"
                             title="Move up"
+                            aria-label="Move up"
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
                           </button>
@@ -422,8 +425,9 @@ export function VaultView() {
                             type="button"
                             onClick={() => moveDoc(idx, 1)}
                             disabled={idx === documents.length - 1}
-                            className="cursor-pointer rounded-lg p-1 text-[#2a2a2d] hover:bg-white disabled:opacity-30"
+                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#2a2a2d] hover:bg-white disabled:opacity-30"
                             title="Move down"
+                            aria-label="Move down"
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
                           </button>
@@ -431,16 +435,18 @@ export function VaultView() {
                             href={`/api/vault/documents/${doc.id}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-lg p-1 text-[#2a2a2d] hover:bg-white"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#2a2a2d] hover:bg-white"
                             title="Preview file"
+                            aria-label="Preview file"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                           <button
                             type="button"
                             onClick={() => handleDeleteDoc(doc.id)}
-                            className="cursor-pointer rounded-lg p-1 text-red-700 hover:bg-red-50"
+                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-red-700 hover:bg-red-50"
                             title="Delete file"
+                            aria-label="Delete file"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -476,6 +482,8 @@ export function VaultView() {
           </div>
         </div>
       </main>
+      <FloatingToast message={statusMsg} />
+      <MobileWorkspaceNav activePath="/vault" />
     </>
   );
 }
