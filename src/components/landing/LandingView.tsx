@@ -346,7 +346,7 @@ export function LandingView() {
                 {t.feat3Desc}
               </p>
               <Link
-                href="/design-system"
+                href="/about#standards"
                 className={`inline-flex items-center gap-2 text-[12px] font-semibold text-[#0d0d10] no-underline hover:gap-3 ${
                   isRtl ? "" : "uppercase tracking-[0.08em]"
                 }`}
@@ -536,8 +536,8 @@ export function LandingView() {
               <Link href="/tracker" className="text-[#2a2a2d] hover:text-[#0d0d10]">
                 {nav.tracker}
               </Link>
-              <Link href="/design-system" className="text-[#2a2a2d] hover:text-[#0d0d10]">
-                {nav.designSystem}
+              <Link href="/about" className="text-[#2a2a2d] hover:text-[#0d0d10]">
+                {nav.about}
               </Link>
             </div>
           </footer>

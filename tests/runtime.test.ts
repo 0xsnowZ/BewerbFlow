@@ -359,7 +359,7 @@ test("i18n - complete key parity across en, de, ar and Arabic script coverage", 
     }
   }
 
-  for (const ns of ["nav", "landing", "vault", "studio", "tracker", "designSystem"] as const) {
+  for (const ns of ["nav", "landing", "vault", "studio", "tracker", "about"] as const) {
     const serialized = JSON.stringify(TRANSLATIONS.ar[ns]);
     assert.match(serialized, /[\u0600-\u06FF]/, `Missing Arabic script in ar.${ns}`);
   }

@@ -9,7 +9,7 @@ import { useLanguage } from "@/components/ui/LanguageProvider";
 import { SUPPORTED_LANGS } from "@/lib/i18n/translations";
 
 interface NavbarProps {
-  activePath?: "/" | "/studio" | "/vault" | "/tracker" | "/design-system" | "/login" | "/register";
+  activePath?: "/" | "/studio" | "/vault" | "/tracker" | "/about" | "/login" | "/register";
 }
 
 export function Navbar({ activePath = "/" }: NavbarProps) {
@@ -87,14 +87,14 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
           </li>
           <li>
             <Link
-              href="/design-system"
+              href="/about"
               className={`text-[14px] font-medium transition-colors hover:text-[#0d0d10] ${
-                activePath === "/design-system"
+                activePath === "/about"
                   ? "font-semibold text-[#0d0d10] underline underline-offset-4"
                   : "text-[#2a2a2d]"
               }`}
             >
-              {nav.designSystem}
+              {nav.about}
             </Link>
           </li>
           <li>
@@ -153,19 +153,19 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
                 </button>
               </div>
               <Link
-                href={activePath === "/studio" ? "/design-system" : "/studio"}
+                href={activePath === "/studio" ? "/about" : "/studio"}
                 className="obsidian-pill hidden items-center gap-1.5 px-5 py-2.5 text-[13.5px] font-medium no-underline sm:inline-flex md:px-6 md:py-3"
               >
-                <span>{activePath === "/studio" ? nav.designSystem : nav.tryStudio}</span>
+                <span>{activePath === "/studio" ? nav.about : nav.tryStudio}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </>
           ) : loading && isProtectedRoute ? (
             <Link
-              href={activePath === "/studio" ? "/design-system" : "/studio"}
+              href={activePath === "/studio" ? "/about" : "/studio"}
               className="obsidian-pill hidden items-center gap-1.5 px-5 py-2.5 text-[13.5px] font-medium no-underline sm:inline-flex md:px-6 md:py-3"
             >
-              <span>{activePath === "/studio" ? nav.designSystem : nav.tryStudio}</span>
+              <span>{activePath === "/studio" ? nav.about : nav.tryStudio}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           ) : !isAuthPage ? (
@@ -200,7 +200,7 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
               { href: "/vault", label: nav.vault, id: "/vault" },
               { href: "/studio", label: nav.studio, id: "/studio" },
               { href: "/tracker", label: nav.tracker, id: "/tracker" },
-              { href: "/design-system", label: nav.designSystem, id: "/design-system" },
+              { href: "/about", label: nav.about, id: "/about" },
               { href: "/#pricing", label: nav.pricing, id: "pricing" },
             ].map((item) => (
               <Link
@@ -236,11 +236,11 @@ export function Navbar({ activePath = "/" }: NavbarProps) {
                     </span>
                   </button>
                   <Link
-                    href={activePath === "/studio" ? "/design-system" : "/studio"}
+                    href={activePath === "/studio" ? "/about" : "/studio"}
                     onClick={() => setMenuOpen(false)}
                     className="obsidian-pill inline-flex min-h-[40px] items-center gap-1.5 px-5 py-2 text-[13px] font-semibold no-underline"
                   >
-                    <span>{activePath === "/studio" ? nav.designSystem : nav.tryStudio}</span>
+                    <span>{activePath === "/studio" ? nav.about : nav.tryStudio}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </>

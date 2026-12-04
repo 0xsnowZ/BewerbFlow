@@ -11,7 +11,7 @@ export const TRANSLATIONS = {
       vault: "Vault & OCR",
       studio: "DIN 5008 Studio",
       tracker: "Batch & Tracker",
-      designSystem: "Design System",
+      about: "About",
       pricing: "Pricing",
       tryStudio: "Try Studio",
       signIn: "Sign In",
@@ -54,7 +54,7 @@ export const TRANSLATIONS = {
       feat3Title: "< 4.5 MB Bundles & Safe Drip",
       feat3Desc:
         "Merges your certificates cleanly under German email limits and schedules staggered 3–8 minute sends directly via your Gmail or Outlook OAuth.",
-      feat3Cta: "Explore UI system",
+      feat3Cta: "Read our standards",
       bridgeEyebrow: "Decoupled Architecture · Clean Bridge",
       bridgeTitle: "Works standalone or seamlessly with AutoAzubi.",
       bridgeDesc:
@@ -233,27 +233,114 @@ export const TRANSLATIONS = {
       modalSave: "Save",
       modalSendNow: "Send Now",
     },
-    designSystem: {
-      eyebrow: "Design Language · Bold-Modern Edition",
-      title: "BewerbFlow UI System",
+    about: {
+      eyebrow: "About BewerbFlow · Built for DACH Careers",
+      titleLine1: "German precision for people building",
+      titleEm: "a career across borders.",
       subtitle:
-        "Translated directly from our tactile warm-stone & obsidian-pill GSAP architecture: subtle paper grain, organic layered shadows, sage readiness indicators, crisp Arabic RTL Cairo fallback, and locked LTR DIN 5008 A4 precision.",
-      inspectStudio: "Inspect in Studio",
-      colorsTitle: "Color Tokens (Click to copy Hex)",
-      copied: "Copied!",
-      primitivesTitle: "Buttons, Pills & Tactile Gems",
-      motionTitle: "Typography & Motion Rules",
-      rtlCardTitle: "RTL & DIN 5008 Protection",
-      rtlCardDesc:
-        "UI switches cleanly to Cairo font & RTL layout while German A4 sheets always stay locked LTR.",
-      brandSectionTitle: "Brand Mark & Vector Lockups",
-      brandSectionDesc:
-        "Architectural DIN 5008 A4 sheet fold paired with our signature sage approval seal — crisp from 16px favicon to 1200px showcase banners.",
-      brandPrimaryLockup: "Primary Lockup · Warm Stone",
-      brandDarkSurface: "Obsidian Surface · Dark Mode",
-      brandMarksTitle: "App Icon & Surface Variants",
+        "Skilled candidates do not fail German Ausbildung or Fachkraft screening for lack of talent. They lose at the first 8-second HR glance because certificates sit in scattered scans, salutations stay generic, and timelines read incomplete. BewerbFlow turns verified proof into calm, DIN 5008-compliant packets.",
+      primaryCta: "Open Studio",
+      secondaryCta: "Engineering standards",
+      metrics: [
+        { value: "100%", label: "Grounded strictly in verified vault certificates" },
+        { value: "DIN 5008", label: "Exact German business letter & A4 typography" },
+        { value: "< 4.5 MB", label: "Mail-ready merged PDF bundle size ceiling" },
+        { value: "EN · DE · AR", label: "Bidirectional interface with locked LTR PDFs" },
+      ],
+      problemEyebrow: "Why Generic Tools Fail HR",
+      problemTitle: "Chat prompts guess. German HR notices immediately.",
+      problemDesc:
+        "Standard chatbots invent skills you never documented, miss real recipient titles, and leave applicants merging blurry phone photos into 14 MB email attachments.",
+      problemPoints: [
+        "Hallucinated tools, grades, or employment dates not backed by PDFs",
+        "Impersonal 'Sehr geehrte Damen und Herren' ignoring named contacts",
+        "Timeline gaps left unexplained between vocational diplomas and exams",
+        "Oversized certificate attachments rejected by company mail servers",
+      ],
+      solutionEyebrow: "The BewerbFlow Engine",
+      solutionTitle: "Evidence first. Format second. Send with certainty.",
+      solutionDesc:
+        "Every generated Motivationsschreiben, Lebenslauf, and attachment bundle passes deterministic checks before export or scheduled delivery.",
+      solutionPoints: [
+        "Local OCR extracts exact scores, exam dates, and workshop milestones",
+        "Automatic Frau/Herr salutation resolution paired with formal orthography",
+        "Strict umlaut, capitalization, and terminology checks across all pages",
+        "Merged cover sheet, letter, CV, certificates, and labeled work photos",
+      ],
+      pillarsEyebrow: "Core Principles",
+      pillarsTitle: "Designed with infrastructure discipline, not noise.",
+      pillars: [
+        {
+          title: "Grounded Truth Only",
+          desc: "No fabricated software skills or inflated claims. If a qualification is not in your vault, our quality score flags it instead of guessing.",
+        },
+        {
+          title: "Bidirectional Clarity",
+          desc: "Work comfortably in English, German, or Arabic RTL inside the studio while every compiled DIN 5008 A4 output stays strictly LTR.",
+        },
+        {
+          title: "Clean Separation of Concerns",
+          desc: "Works standalone or via 11-column AutoAzubi spreadsheets—keeping lead discovery lightweight while perfecting document quality here.",
+        },
+      ],
+      securityEyebrow: "Security & EU Privacy Architecture",
+      securityTitle: "Built for sensitive diplomas, passports & job outreach.",
+      securityDesc:
+        "Career documents carry real personal history. BewerbFlow isolates every candidate workspace at storage and session boundaries.",
+      securityItems: [
+        {
+          tag: "Isolation",
+          title: "Per-User Vaults",
+          desc: "Signed HttpOnly cookies, scrypt password hashing, and dedicated per-account upload directories prevent cross-tenant access.",
+        },
+        {
+          tag: "Control",
+          title: "Human-Reviewed Sends",
+          desc: "Nothing dispatches blindly. Inspect recipient address, attachment page count, subject line, and staggered intervals before sending.",
+        },
+        {
+          tag: "Hygiene",
+          title: "Safe Staggered Drip",
+          desc: "Queue batches with 3–8 minute randomized pauses and daily caps during German business hours to protect sender reputation.",
+        },
+        {
+          tag: "Determinism",
+          title: "Quality Gate Score",
+          desc: "Transparent 0–100 audit catches weak greetings, ASCII umlauts, short letters, and missing certificate attachments.",
+        },
+      ],
+      standardsEyebrow: "Our Engineering Standards",
+      standardsTitle: "Four commitments across every release",
+      standards: [
+        {
+          num: "01",
+          title: "No invented credentials",
+          desc: "Letters cite only dates, certificates, language scores, and internships verified in your candidate vault.",
+        },
+        {
+          num: "02",
+          title: "Respect the recipient's inbox",
+          desc: "Targets clean PDF output under 4.5 MB so technical HR teams can open complete packets cleanly on any device.",
+        },
+        {
+          num: "03",
+          title: "Calm workflows over clutter",
+          desc: "Progressive workspace controls let applicants focus on one step at a time—Vault, Studio, then Tracker.",
+        },
+        {
+          num: "04",
+          title: "Portable documents forever",
+          desc: "Export standard PDF bundles and structured drafts anytime with zero lock-in to proprietary viewer formats.",
+        },
+      ],
+      brandTitle: "BewerbFlow Architectural Brand Mark",
+      brandDesc: "Precision DIN 5008 sheet geometry paired with our sage verification seal.",
       downloadMarkSvg: "Download Mark SVG",
-      downloadWordmarkSvg: "Download Wordmark SVG",
+      ctaTitle1: "Applications worthy of",
+      ctaTitleEm: "the work you put in.",
+      ctaDesc:
+        "Upload your diplomas once, audit every German sentence deterministically, and export clean DIN 5008 packets in minutes.",
+      ctaBtn: "Open Sample Studio",
     },
     auth: {
       eyebrow: "Applicant Workspace Access",
@@ -290,7 +377,7 @@ export const TRANSLATIONS = {
       vault: "Tresor & OCR",
       studio: "DIN 5008 Studio",
       tracker: "Stapel & CRM",
-      designSystem: "Design-System",
+      about: "Über uns",
       pricing: "Preise",
       tryStudio: "Studio testen",
       signIn: "Anmelden",
@@ -333,7 +420,7 @@ export const TRANSLATIONS = {
       feat3Title: "< 4,5 MB Pakete & Safe Drip",
       feat3Desc:
         "Fügt alle Zeugnisse unter dem deutschen E-Mail-Limit zusammen und versendet zeitlich gestaffelt direkt über Gmail oder Outlook.",
-      feat3Cta: "UI-System entdecken",
+      feat3Cta: "Standards ansehen",
       bridgeEyebrow: "Saubere Trennung · Nahtlose Brücke",
       bridgeTitle: "Eigenständig nutzbar oder direkt mit AutoAzubi.",
       bridgeDesc:
@@ -512,27 +599,114 @@ export const TRANSLATIONS = {
       modalSave: "Speichern",
       modalSendNow: "Jetzt senden",
     },
-    designSystem: {
-      eyebrow: "Design-Sprache · Bold-Modern Edition",
-      title: "BewerbFlow UI-System",
+    about: {
+      eyebrow: "Über BewerbFlow · Entwickelt für DACH-Karrieren",
+      titleLine1: "Deutsche Präzision für Menschen,",
+      titleEm: "die Grenzen überwinden.",
       subtitle:
-        "Direkt übertragen aus unserer taktilen Stein- & Obsidian-Pill-GSAP-Architektur: feine Papierstruktur, weiche Tiefenschatten, Salbei-Badges, Cairo-Unterstützung für Arabisch und striktes LTR-DIN-5008-A4.",
-      inspectStudio: "Im Studio ansehen",
-      colorsTitle: "Farb-Tokens (Klicken zum Kopieren)",
-      copied: "Kopiert!",
-      primitivesTitle: "Buttons, Pills & Taktile Icons",
-      motionTitle: "Typografie & Bewegungsregeln",
-      rtlCardTitle: "RTL & DIN-5008-Schutz",
-      rtlCardDesc:
-        "Oberfläche wechselt sauber auf Cairo & RTL, während deutsche A4-Dokumente immer LTR bleiben.",
-      brandSectionTitle: "Markenlogo & Vektor-Lockups",
-      brandSectionDesc:
-        "Architektonischer DIN-5008-Blattknick kombiniert mit unserem Salbei-Prüfsiegel — gestochen scharf vom 16px-Favicon bis zum Banner.",
-      brandPrimaryLockup: "Primär-Lockup · Warm Stone",
-      brandDarkSurface: "Obsidian-Fläche · Dark Mode",
-      brandMarksTitle: "App-Icon & Flächen-Varianten",
+        "Qualifizierte Bewerber scheitern selten an fehlendem Können. Oft entscheidet der erste 8-Sekunden-Blick im Personalbüro: verstreute PDF-Scans, unpersönliche Anreden oder ungeklärte Lücken im Lebenslauf. BewerbFlow verwandelt geprüfte Nachweise in ruhige, normgerechte DIN-5008-Mappen.",
+      primaryCta: "Studio öffnen",
+      secondaryCta: "Qualitätsstandards",
+      metrics: [
+        { value: "100%", label: "Streng faktenbasiert auf geprüften Tresor-Dokumenten" },
+        { value: "DIN 5008", label: "Normgerechtes deutsches Anschreiben & A4-Layout" },
+        { value: "< 4,5 MB", label: "Komprimierte Gesamtgröße für deutsche E-Mail-Postfächer" },
+        { value: "EN · DE · AR", label: "Mehrsprachige Oberfläche mit strikt LTR-gesicherten PDFs" },
+      ],
+      problemEyebrow: "Warum Standard-KI scheitert",
+      problemTitle: "Freie Prompts raten. Personalabteilungen merken es sofort.",
+      problemDesc:
+        "Herkömmliche Textgeneratoren erfinden Qualifikationen, übersehen Ansprechpartner und überlassen Bewerbern unscharfe 14-MB-Einzelanhänge.",
+      problemPoints: [
+        "Erfundene Tools, Noten oder Zeiträume ohne Nachweis im Zeugnis",
+        "Unpersönliches ‚Sehr geehrte Damen und Herren‘ trotz bekanntem Kontakt",
+        "Ungeklärte Übergänge zwischen Schulabschluss, Praktikum und Weiterbildung",
+        "Zu große Dateianhänge, die von Firmen-Mailservern abgewiesen werden",
+      ],
+      solutionEyebrow: "Der BewerbFlow-Ansatz",
+      solutionTitle: "Erst Fakten prüfen. Dann nach Norm gestalten. Sicher versenden.",
+      solutionDesc:
+        "Jedes Motivationsschreiben, jeder Lebenslauf und jedes Anlagenpaket durchläuft vor Export oder Versand verbindliche Prüfregeln.",
+      solutionPoints: [
+        "Lokales OCR erkennt Punktzahlen, Prüfungsdaten und Praxisstationen exakt",
+        "Automatische Frau/Herr-Auflösung und präzise deutsche Rechtschreibung",
+        "Korrekte Umlaute, Großschreibung und branchenspezifische Fachterminologie",
+        "Sauber zusammengeführte Mappe mit Deckblatt, CV, Zeugnissen & Arbeitsproben",
+      ],
+      pillarsEyebrow: "Grundprinzipien",
+      pillarsTitle: "Gebaut wie präzise Infrastruktur – ohne Ablenkung.",
+      pillars: [
+        {
+          title: "Ausschließlich belegte Fakten",
+          desc: "Keine erfundenen Kenntnisse oder übertriebenen Behauptungen. Was nicht im Tresor liegt, wird transparent als Hinweis markiert.",
+        },
+        {
+          title: "Klare Zweisprachigkeit & RTL-Schutz",
+          desc: "Navigiere intuitiv auf Deutsch, Englisch oder Arabisch (RTL), während jedes exportierte DIN-5008-Dokument exakt linksbündig im A4-Format bleibt.",
+        },
+        {
+          title: "Saubere Architektur-Trennung",
+          desc: "Eigenständig nutzbar oder direkt mit AutoAzubi-Excel-Listen – für klare Trennung zwischen Betriebssuche und Dokumentenqualität.",
+        },
+      ],
+      securityEyebrow: "Sicherheit & Datenschutz",
+      securityTitle: "Entwickelt für sensible Zeugnisse, Daten & Bewerbungen.",
+      securityDesc:
+        "Bewerbungsunterlagen enthalten hochpersönliche Dokumente. BewerbFlow trennt jeden Arbeitsbereich konsequent nach Konto und Sitzung.",
+      securityItems: [
+        {
+          tag: "Isolation",
+          title: "Getrennte Bewerber-Tresore",
+          desc: "Signierte HttpOnly-Cookies, scrypt-Passwort-Hashing und getrennte Speicherpfade pro Konto schützen jedes Dokument.",
+        },
+        {
+          tag: "Kontrolle",
+          title: "Menschliche Endkontrolle",
+          desc: "Nichts geht ungesehen raus: Empfänger, Seitenanzahl, Betreff und Versandfenster bleiben jederzeit prüfbar.",
+        },
+        {
+          tag: "Zustellbarkeit",
+          title: "Gestaffelter Safe-Drip-Versand",
+          desc: "Gestaffelte Pausen von 3–8 Minuten und Tageslimits innerhalb deutscher Geschäftszeiten schützen die Absender-Reputation.",
+        },
+        {
+          tag: "Transparenz",
+          title: "Messbarer Qualitäts-Score",
+          desc: "Eine nachvollziehbare 0–100-Prüfung deckt schwache Anreden, ASCII-Umlaute oder fehlende Anlagen zuverlässig auf.",
+        },
+      ],
+      standardsEyebrow: "Unsere Qualitätsstandards",
+      standardsTitle: "Vier feste Zusagen für jede Auslieferung",
+      standards: [
+        {
+          num: "01",
+          title: "Keine erfundenen Nachweise",
+          desc: "Jeder Brief zitiert ausschließlich Daten, Zertifikate und Praktika aus deinem geprüften Bewerber-Tresor.",
+        },
+        {
+          num: "02",
+          title: "Respekt vor dem Posteingang",
+          desc: "Zielgröße unter 4,5 MB sorgt dafür, dass vollständige Mappen in jeder Personalabteilung sofort geöffnet werden können.",
+        },
+        {
+          num: "03",
+          title: "Ruhige Workflows statt Reizüberflutung",
+          desc: "Fokussierte Arbeitsbereiche begleiten Schritt für Schritt: zuerst Tresor, dann Studio, danach Versand & CRM.",
+        },
+        {
+          num: "04",
+          title: "Volle Datenportabilität",
+          desc: "Standardisierte PDF-Mappen und bearbeitbare Entwürfe jederzeit exportierbar – ohne Plattformbindung.",
+        },
+      ],
+      brandTitle: "BewerbFlow Marken-Signet",
+      brandDesc: "Architektonische DIN-5008-Blattform vereint mit dem grünen Prüfsiegel.",
       downloadMarkSvg: "Icon-SVG laden",
-      downloadWordmarkSvg: "Wortmarke-SVG laden",
+      ctaTitle1: "Bewerbungen auf dem Niveau",
+      ctaTitleEm: "deiner echten Leistung.",
+      ctaDesc:
+        "Lade deine Nachweise einmalig hoch, prüfe jeden deutschen Satz strukturiert und exportiere normgerechte PDF-Mappen in Minuten.",
+      ctaBtn: "Muster-Studio starten",
     },
     auth: {
       eyebrow: "Bewerber-Zugang · Geschützter Bereich",
@@ -569,7 +743,7 @@ export const TRANSLATIONS = {
       vault: "الخزنة و OCR",
       studio: "استوديو DIN 5008",
       tracker: "الإرسال والمتابعة",
-      designSystem: "نظام التصميم",
+      about: "من نحن",
       pricing: "الأسعار",
       tryStudio: "جرّب الاستوديو",
       signIn: "تسجيل الدخول",
@@ -612,7 +786,7 @@ export const TRANSLATIONS = {
       feat3Title: "ملفات أقل من 4.5 MB وإرسال آمن",
       feat3Desc:
         "يدمج جميع شهاداتك تحت حد البريد الألماني ويجدول الإرسال التدريجي كل ٣–٨ دقائق مباشرة عبر حسابك في Gmail أو Outlook.",
-      feat3Cta: "استكشف نظام التصميم",
+      feat3Cta: "استعرض معاييرنا",
       bridgeEyebrow: "هيكلة مستقلة · تكامل ذكي",
       bridgeTitle: "يعمل منفرداً أو بتكامل تام مع إضافة AutoAzubi.",
       bridgeDesc:
@@ -791,27 +965,114 @@ export const TRANSLATIONS = {
       modalSave: "حفظ التعديلات",
       modalSendNow: "إرسال الآن",
     },
-    designSystem: {
-      eyebrow: "لغة التصميم · النسخة الحديثة",
-      title: "نظام واجهة BewerbFlow",
+    about: {
+      eyebrow: "عن BewerbFlow · صُمم لمسيرتك في ألمانيا",
+      titleLine1: "دقة المعايير الألمانية لمن",
+      titleEm: "يبنون مستقبلهم عبر الحدود.",
       subtitle:
-        "مصمم بتناغم الورق الدافئ والأزرار الداكنة والشارات الخضراء الهادئة، مع خط Cairo الكامل للغة العربية واتجاه RTL، والحفاظ على صفحات DIN 5008 الألمانية باتجاه LTR الدقيق.",
-      inspectStudio: "المعاينة في الاستوديو",
-      colorsTitle: "رموز الألوان (اضغط للنسخ)",
-      copied: "تم النسخ!",
-      primitivesTitle: "الأزرار، الشارات والأيقونات ثلاثية الأبعاد",
-      motionTitle: "الخطوط وقواعد الحركة",
-      rtlCardTitle: "حماية اتجاه RTL ومعيار DIN 5008",
-      rtlCardDesc:
-        "تتحول الواجهة بالكامل إلى خط Cairo واتجاه RTL بينما تبقى مستندات A4 الألمانية باتجاه LTR الصحيح.",
-      brandSectionTitle: "شعار المنصة وهوية العلامة التجارية",
-      brandSectionDesc:
-        "ورقة DIN 5008 المعمارية المطوية مقترنة بختم القبول الأخضر الهادئ — واضحة بدقة تامة من أيقونة المتصفح 16px وحتى اللوحات الكبيرة.",
-      brandPrimaryLockup: "الشعار الرئيسي · خلفية فاتحة",
-      brandDarkSurface: "النسخة الداكنة · Obsidian",
-      brandMarksTitle: "أيقونة التطبيق وتنويعات الألوان",
+        "المرشحون الأكفاء لا يُرفضون في التدريب المهني الألماني بسبب نقص المهارة، بل لأن الانطباع الأول خلال ٨ ثوانٍ يتأثر بشهادات مبعثرة، أو مخاطبة عامة للشركة، أو فجوات غير مفسرة في السيرة الذاتية. BewerbFlow يحوّل وثائقك الموثقة إلى ملف تقديم متكامل وفق معيار DIN 5008.",
+      primaryCta: "افتح الاستوديو",
+      secondaryCta: "معايير الهندسة والجودة",
+      metrics: [
+        { value: "100%", label: "مبني بالكامل على وثائقك الموثقة في الخزنة" },
+        { value: "DIN 5008", label: "تنسيق المراسلات الألمانية وصفحات A4 بدقة تامة" },
+        { value: "< 4.5 MB", label: "ملف PDF مدمج ومضغوط تحت حد البريد الألماني" },
+        { value: "EN · DE · AR", label: "واجهة ثلاثية اللغات مع حماية اتجاه LTR للألمانية" },
+      ],
+      problemEyebrow: "لماذا تفشل أدوات الذكاء العامة",
+      problemTitle: "المحادثات العامة تخمّن. ومسؤول التوظيف الألماني يلاحظ فوراً.",
+      problemDesc:
+        "أدوات الدردشة التقليدية تضيف مهارات غير موجودة في شهاداتك، وتتجاهل اسم مسؤول التوظيف، وتتركك أمام ملفات PDF مفككة يتجاوز حجمها ١٤ ميجابايت.",
+      problemPoints: [
+        "اختلاق خبرات أو درجات أو تواريخ غير موثقة في الشهادات الرسمية",
+        "استخدام مخاطبة عامة تتجاهل اسم مسؤول التوظيف المستهدف",
+        "ترك فجوات زمنية غير موضحة بين الدبلوم المهني والتدريب العملي",
+        "حجم مرفقات كبير يرفضه خادم البريد الإلكتروني في الشركات الألمانية",
+      ],
+      solutionEyebrow: "محرك BewerbFlow الدقيق",
+      solutionTitle: "المصداقية أولاً. ثم المعيار الألماني. ثم إرسال واثق.",
+      solutionDesc:
+        "كل خطاب تحفيز وسيرة ذاتية وحزمة مرفقات يمر بفحوصات حتمية قبل التصدير أو جدولة الإرسال.",
+      solutionPoints: [
+        "نظام OCR يستخرج النقاط والتواريخ والمؤسسات بدقة من شهاداتك",
+        "توليد تلقائي لصيغة المخاطبة الصحيحة Frau/Herr وقواعد الإملاء الألماني",
+        "تدقيق الحروف الألمانية الخاصة (Umlauts) والمصطلحات الفنية حسب التخصص",
+        "دمج الغلاف والرسالة والسيرة والشهادات وصور العمل في حزمة واحدة أنيقة",
+      ],
+      pillarsEyebrow: "الركائز الأساسية",
+      pillarsTitle: "هندسة موثوقة وهادئة تخدم جوهر ملفك المهني.",
+      pillars: [
+        {
+          title: "حقائق موثقة فقط",
+          desc: "لا وعود مبالغ فيها ولا مهارات مختلقة؛ كل سطر غير مدعوم بوثيقة في خزنتك يظهر كتنبيه واضح في تقييم الجودة.",
+        },
+        {
+          title: "وضوح تام بين RTL والألمانية",
+          desc: "اعمل براحة تامة بواجهة عربية RTL أو إنجليزية أو ألمانية، بينما يخرج كل مستند DIN 5008 بصيغة A4 باتجاه LTR السليم.",
+        },
+        {
+          title: "فصل معماري نظيف",
+          desc: "يعمل بشكل مستقل أو بتكامل مباشر مع ملفات AutoAzubi ذات ١١ عموداً للحفاظ على بساطة استخراج الفرص وجودة التقديم.",
+        },
+      ],
+      securityEyebrow: "الأمان وخصوصية البيانات الأوروبية",
+      securityTitle: "مصمم لحماية شهاداتك وبياناتك الشخصية الحساسة.",
+      securityDesc:
+        "وثائق التقديم تحمل هويتك وتاريخك التعليمي؛ لذلك يعزل BewerbFlow مساحة عمل كل متقدم بالكامل على مستوى الجلسة والتخزين.",
+      securityItems: [
+        {
+          tag: "عزل كامل",
+          title: "خزنة مستقلة لكل مستخدم",
+          desc: "ملفات تعريف موقعة بـ HttpOnly وتشفير scrypt ومجلد تخزين مخصص لكل حساب لمنع أي تداخل بين المستخدمين.",
+        },
+        {
+          tag: "تحكم بشري",
+          title: "مراجعة كاملة قبل الإرسال",
+          desc: "لا يُرسل أي بريد عشوائياً؛ راجع البريد المستلم وعدد الصفحات والعنوان والجدولة الزمنية قبل كل إرسال.",
+        },
+        {
+          tag: "سلامة الوصول",
+          title: "إرسال متدرج وآمن (Safe Drip)",
+          desc: "فواصل زمنية متدرجة بين ٣ و٨ دقائق وسقف يومي خلال أوقات العمل الألمانية لحماية سمعة بريدك.",
+        },
+        {
+          tag: "قياس موضوعي",
+          title: "مؤشر جودة من ٠ إلى ١٠٠",
+          desc: "تدقيق شفاف يكشف ضعف المقدمة أو غياب الحروف الألمانية الأصيلة أو نقص المرفقات الأساسية قبل التصدير.",
+        },
+      ],
+      standardsEyebrow: "معاييرنا الهندسية",
+      standardsTitle: "أربعة التزامات ثابتة في كل تحديث",
+      standards: [
+        {
+          num: "01",
+          title: "صفر مؤهلات مختلقة",
+          desc: "تستند الخطابات فقط إلى التواريخ والشهادات ونقاط اللغة والتدريبات الموثقة داخل خزنتك.",
+        },
+        {
+          num: "02",
+          title: "احترام صندوق وارد الشركات",
+          desc: "استهداف دائم لحجم أقل من 4.5 MB لتصل ملفاتك كاملة وتفتح بسلاسة لدى مسؤولي الموارد البشرية.",
+        },
+        {
+          num: "03",
+          title: "سير عمل هادئ بدون تشتيت",
+          desc: "واجهة تدريجية تتيح لك التركيز على مرحلة واحدة في كل مرة: الخزنة، ثم الاستوديو، ثم المتابعة.",
+        },
+        {
+          num: "04",
+          title: "حرية التصدير الدائمة",
+          desc: "صدّر ملفات PDF قياسية ومسودات قابلة للتعديل في أي وقت دون أي تقييد بصيغ مغلقة.",
+        },
+      ],
+      brandTitle: "شعار BewerbFlow المعماري",
+      brandDesc: "هندسة ورقة DIN 5008 الألمانية مقترنة بختم الجودة الأخضر الهادئ.",
       downloadMarkSvg: "تحميل الأيقونة SVG",
-      downloadWordmarkSvg: "تحميل الشعار الكامل SVG",
+      ctaTitle1: "ملفات تقديم ترتقي",
+      ctaTitleEm: "لحجم الجهد الذي تبذله.",
+      ctaDesc:
+        "ارفع شهاداتك مرة واحدة، ودقّق كل جملة ألمانية بمعيار موضوعي، وصدّر حزمة DIN 5008 احترافية خلال دقائق.",
+      ctaBtn: "ابدأ في الاستوديو التجريبي",
     },
     auth: {
       eyebrow: "حساب المتقدم · مساحة عمل محمية",

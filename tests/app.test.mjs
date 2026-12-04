@@ -23,6 +23,8 @@ test("BewerbFlow - Phase 1 routes and components exist cleanly", () => {
   const required = [
     "src/app/page.tsx",
     "src/app/studio/page.tsx",
+    "src/app/about/page.tsx",
+    "src/components/about/AboutView.tsx",
     "src/app/design-system/page.tsx",
     "src/components/landing/LandingView.tsx",
     "src/components/landing/Navbar.tsx",
@@ -116,4 +118,9 @@ test("BewerbFlow - landing page uses generic demo data and single unauthenticate
     navbarSrc.includes("!isAuthPage ?"),
     "Navbar must render only one single primary CTA pill when signed out"
   );
+  assert.ok(navbarSrc.includes('href="/about"'), "Navbar must link to /about instead of design-system");
+  const aboutSrc = fs.readFileSync(path.join(rootDir, "src/components/about/AboutView.tsx"), "utf8");
+  assert.ok(aboutSrc.includes("t.about"), "AboutView must render localized about content");
+  const legacyDsSrc = fs.readFileSync(path.join(rootDir, "src/app/design-system/page.tsx"), "utf8");
+  assert.ok(legacyDsSrc.includes('redirect("/about")'), "Legacy /design-system route must redirect to /about");
 });
